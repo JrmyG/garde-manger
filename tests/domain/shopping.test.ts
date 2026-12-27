@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  estimateTotal, formatPrice, groupByAisle, linkItem, parsePrice, scalePrice, suggestProducts, toLines,
+  estimateTotal, formatPrice, groupByAisle, linkItem, parsePrice, scalePrice, suggestProducts, suggestRestock,
+  toLines,
 } from '../../src/domain/shopping'
 import type { Product, ShoppingItem, Unit } from '../../src/domain/types'
 
@@ -26,6 +27,15 @@ it('propose les produits connus qui ne sont pas déjà dans la liste', () => {
   const coconut = { ...milk, id: 'p2', name: 'Lait de coco' }
   expect(suggestProducts('LAI', [milk, coconut], toLines([linked], [milk]))).toEqual([coconut])
   expect(suggestProducts(' ', [milk], [])).toEqual([])
+})
+
+it('suggère de racheter ce qui est presque épuisé et absent des courses', () => {
+  const stock = (name: string, quantity: number): Product => ({
+    ...milk, id: name, name, lowThreshold: 1, lots: [{ id: name, quantity, expiresOn: null }],
+  })
+  const products = [stock('Riz', 2), stock('Sel', 1), stock('Beurre', 0.5), milk]
+  expect(suggestRestock(products, toLines([linked], products)).map(({ name }) => name)).toEqual(['Beurre', 'Sel'])
+  expect(suggestRestock([milk], [])).toEqual([milk])
 })
 
 it('lie un article en convertissant sa quantité, ou la vide si c’est impossible', () => {

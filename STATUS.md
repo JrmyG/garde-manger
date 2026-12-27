@@ -1,6 +1,6 @@
 Objectif: gérer mes courses et mon garde-manger depuis mon téléphone, même hors ligne
-État: en cours, étape 4 sur 9 : liste de courses codée (rayons, cochage, prix, total estimé), à tester sur Android
-Prochaine étape: tester l'étape 4 sur Android par USB, puis fusionner feat/shopping dans develop
+État: en cours, étape 5 sur 9 : suggestions, « Ranger » et « Faire le point » codés, à tester sur Android
+Prochaine étape: tester l'étape 5 sur Android par USB, puis fusionner feat/restock dans develop
 Décisions:
 - 2026-12-27 : PWA Vue + TypeScript sans serveur, car un seul utilisateur et hébergement gratuit sur GitHub Pages
 - 2026-12-27 : suggestion plutôt qu'ajout automatique aux courses, pour garder la main sur la liste

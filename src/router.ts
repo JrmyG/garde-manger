@@ -3,14 +3,18 @@ import { onMounted, onUnmounted, readonly, shallowRef } from 'vue'
 export type Tab = 'shopping' | 'pantry' | 'settings'
 
 // `id: null` : création d'un produit.
-export type Route = { name: Tab } | { name: 'product'; id: string | null }
+export type Route =
+  | { name: Tab | 'putAway' | 'stocktake' }
+  | { name: 'product'; id: string | null }
 
-// `satisfies` vérifie que chaque onglet a son adresse, sans perdre les valeurs exactes.
+// `satisfies` vérifie que chaque écran a son adresse, sans perdre les valeurs exactes.
 export const paths = {
   shopping: '#/courses',
   pantry: '#/garde-manger',
   settings: '#/reglages',
-} satisfies Record<Tab, string>
+  putAway: '#/courses/ranger',
+  stocktake: '#/garde-manger/point',
+} satisfies Record<Tab | 'putAway' | 'stocktake', string>
 
 const PRODUCT_PREFIX = `${paths.pantry}/produit/`
 const NEW_PRODUCT = 'nouveau'
@@ -28,6 +32,8 @@ export function parseRoute(hash: string): Route {
   }
   if (path === paths.pantry) return { name: 'pantry' }
   if (path === paths.settings) return { name: 'settings' }
+  if (path === paths.putAway) return { name: 'putAway' }
+  if (path === paths.stocktake) return { name: 'stocktake' }
   return { name: 'shopping' }
 }
 

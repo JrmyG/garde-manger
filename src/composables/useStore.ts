@@ -67,6 +67,8 @@ const actions = {
   saveShoppingItem: action(repository.saveShoppingItem),
   setItemChecked: action(repository.setItemChecked),
   removeShoppingItems: action(repository.removeShoppingItems),
+  putAway: action(repository.putAway),
+  saveStocktake: action(repository.saveStocktake),
   renameAisle: action(repository.renameAisle),
   deleteAisle: action(repository.deleteAisle),
 }

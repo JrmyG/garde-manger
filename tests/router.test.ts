@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { parseRoute, paths, productPath, type Tab } from '../src/router'
+import { parseRoute, paths, productPath } from '../src/router'
 
 describe('parseRoute', () => {
-  it.each(Object.entries(paths) as [Tab, string][])('reconnaît %s', (name, path) => {
+  it.each(Object.entries(paths))('reconnaît %s', (name, path) => {
     expect(parseRoute(path)).toEqual({ name })
   })
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  consume, expiryBadge, isLow, matchesSearch, putLot, sortProducts, totalQuantity,
+  consume, expiryBadge, isLow, matchesSearch, putLot, setTotal, sortProducts, totalQuantity,
 } from '../../src/domain/stock'
 import type { Lot, Product } from '../../src/domain/types'
 
@@ -77,4 +77,27 @@ it.each([
 it('cherche sans tenir compte des accents ni des majuscules', () => {
   expect(matchesSearch(product('Crème fraîche', []), 'CREME')).toBe(true)
   expect(matchesSearch(product('Lait', []), 'riz')).toBe(false)
+})
+
+describe('setTotal', () => {
+  const dated = [lot('tôt', 2, '2027-01-03'), lot('tard', 3, '2027-01-20')]
+
+  it('retire d’abord ce qui périme en premier', () => {
+    expect(setTotal(dated, 2, 'new')).toEqual([lot('tard', 2, '2027-01-20')])
+    expect(setTotal(dated, 0, 'new')).toEqual([])
+  })
+
+  it('ne change rien si le compte est bon', () => {
+    expect(setTotal(dated, 5, 'new')).toEqual(dated)
+  })
+
+  it('corrige un lot seul en gardant sa date', () => {
+    expect(setTotal([lot('a', 0.1, '2027-01-03')], 0.3, 'new')).toEqual([lot('a', 0.3, '2027-01-03')])
+  })
+
+  it('met le surplus dans un lot sans date quand il y en a plusieurs, ou aucun', () => {
+    expect(setTotal(dated, 6, 'new')).toEqual([...dated, lot('new', 1)])
+    expect(setTotal([...dated, lot('vrac', 1)], 8, 'new')).toEqual([...dated, lot('vrac', 3)])
+    expect(setTotal([], 4, 'new')).toEqual([lot('new', 4)])
+  })
 })

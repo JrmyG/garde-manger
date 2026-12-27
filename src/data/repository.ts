@@ -1,8 +1,8 @@
 import { suggestAisle } from '../domain/aisles'
 import { UserError } from '../domain/errors'
 import { convertQuantity } from '../domain/quantity'
-import { findLine, linkItem, toLines } from '../domain/shopping'
-import { convertLots, putLot } from '../domain/stock'
+import { findLine, findProduct, linkItem, toLines } from '../domain/shopping'
+import { convertLots, putLot, setTotal } from '../domain/stock'
 import { cleanName, normalizeName } from '../domain/text'
 import type { Aisle, Lot, Product, Unit } from '../domain/types'
 import type { Database } from './db'
@@ -26,6 +26,14 @@ export interface ShoppingDetails {
   aisle: AisleChoice
   quantity: number | null
   price: number | null
+}
+
+/** Article acheté : à ranger dans le garde-manger, ou à retirer seulement si `lot` est null. */
+export interface PurchasedItem {
+  itemId: string
+  lot: { quantity: number; unit: Unit; expiresOn: string | null } | null
+  /** Utilisé seulement si le produit est nouveau. */
+  lowThreshold: number
 }
 
 export async function loadAll(db: Database) {
@@ -163,7 +171,7 @@ export async function addShoppingItem(db: Database, rawName: string): Promise<vo
   if (existing) throw new UserError(`« ${existing.name} » est déjà dans la liste.`)
 
   const base = { id: crypto.randomUUID(), quantity: null, checked: false, price: null }
-  const product = products.find((candidate) => normalizeName(candidate.name) === normalizeName(name))
+  const product = findProduct(products, name)
   itemStore.put(
     product
       ? { ...base, kind: 'linked', productId: product.id }
@@ -205,7 +213,7 @@ export async function saveShoppingItem(
     const sameName = findLine(others, name)
     if (sameName) throw new UserError(`« ${sameName.name} » est déjà dans la liste.`)
 
-    const product = products.find((candidate) => normalizeName(candidate.name) === normalizeName(name))
+    const product = findProduct(products, name)
     if (product) {
       itemStore.put(linkItem({ ...item, quantity, price }, unit, product))
     } else {
@@ -228,6 +236,61 @@ export async function setItemChecked(db: Database, id: string, checked: boolean)
 export async function removeShoppingItems(db: Database, ids: readonly string[]): Promise<void> {
   const tx = db.transaction('shoppingItems', 'readwrite')
   for (const id of ids) tx.store.delete(id)
+  await tx.done
+}
+
+/**
+ * Range les achats, crée les produits inconnus et retire les articles de la liste.
+ * Tout passe dans une transaction : en cas d'erreur, rien n'est rangé à moitié.
+ */
+export async function putAway(db: Database, purchases: readonly PurchasedItem[]): Promise<void> {
+  const tx = db.transaction(['products', 'shoppingItems'], 'readwrite')
+  const productStore = tx.objectStore('products')
+  const itemStore = tx.objectStore('shoppingItems')
+  const [products, items] = await Promise.all([productStore.getAll(), itemStore.getAll()])
+  const lines = toLines(items, products)
+
+  // Tout calculer d'abord : une erreur ici n'a encore rien écrit.
+  // Deux articles peuvent viser le même produit (après un renommage) : on cumule leurs lots.
+  const changed = new Map<string, Product>()
+  for (const { itemId, lot, lowThreshold } of purchases) {
+    const line = lines.find(({ item }) => item.id === itemId)
+    // Couvre aussi le double appui : au second, les articles ont déjà quitté la liste.
+    if (!line) throw new UserError('La liste a changé. Reviens aux courses, puis recommence.')
+    if (lot === null) continue
+
+    const product = findProduct([...changed.values(), ...products], line.name) ?? {
+      id: crypto.randomUUID(),
+      name: line.name,
+      unit: lot.unit,
+      aisleId: line.aisleId,
+      lowThreshold,
+      lots: [],
+    }
+    const quantity = convertQuantity(lot.quantity, lot.unit, product.unit)
+    if (!quantity) throw new UserError(`« ${line.name} » : cette quantité ne convient pas.`)
+    const added = { id: crypto.randomUUID(), quantity, expiresOn: lot.expiresOn }
+    changed.set(product.id, { ...product, lots: putLot(product.lots, added) })
+  }
+
+  for (const product of changed.values()) productStore.put(product)
+  for (const { itemId } of purchases) itemStore.delete(itemId)
+  await tx.done
+}
+
+/** « Faire le point » : enregistre d'un coup les quantités comptées, dans l'unité de chaque produit. */
+export async function saveStocktake(
+  db: Database,
+  counts: readonly { productId: string; quantity: number }[],
+): Promise<void> {
+  const tx = db.transaction('products', 'readwrite')
+  const products = await tx.store.getAll()
+  const changed = counts.map(({ productId, quantity }) => {
+    const product = products.find(({ id }) => id === productId)
+    if (!product) throw new UserError('Un produit n’existe plus. Rouvre cet écran.')
+    return { ...product, lots: setTotal(product.lots, quantity, crypto.randomUUID()) }
+  })
+  for (const product of changed) tx.store.put(product)
   await tx.done
 }
 

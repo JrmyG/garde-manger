@@ -9,7 +9,7 @@
 
 ## Courses
 - Liste à cocher, groupée par rayon, avec ajout manuel. C'est elle qui sert en magasin.
-- Un produit coché peut passer dans le garde-manger.
+- « Ranger » : chaque article coché passe dans le garde-manger avec sa quantité et sa date facultative, ou quitte seulement la liste. Un article inconnu crée son produit.
 - Prix facultatif par article et total estimé, recalculé à chaque changement. L'app indique combien d'articles n'ont pas de prix.
 
 ## Repas
@@ -35,6 +35,7 @@
 - Presque épuisé : somme des lots inférieure ou égale au seuil.
 - Suggestion : produit presque épuisé et absent des courses. Calculée, jamais stockée.
 - Consommer retire du lot qui périme en premier ; les lots sans date passent en dernier.
+- « Faire le point » : en moins, retire comme une consommation ; en plus, corrige le lot s'il est seul, sinon ajoute au lot sans date.
 - Un produit à zéro reste visible comme « épuisé ». Seul l'utilisateur le supprime.
 - Supprimer un produit rend libre son article de courses.
 - Les noms se comparent sans casse, accents ni espaces superflus. Pas de doublon dans le garde-manger ; dans les courses, l'article est lié au produit existant.
