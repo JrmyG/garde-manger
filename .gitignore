@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.local
+*.log
+
+# Sauvegardes réelles de l'app : jamais dans un dépôt public
+garde-manger-*.txt

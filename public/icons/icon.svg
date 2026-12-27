@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Le bocal tient dans le cercle central de 80 % : Android peut rogner le reste -->
+  <rect width="512" height="512" fill="#2b6a39"/>
+  <rect x="176" y="112" width="160" height="44" rx="12" fill="#f3c969"/>
+  <rect x="152" y="168" width="208" height="232" rx="36" fill="#f7f8f5"/>
+  <rect x="152" y="236" width="208" height="96" fill="#8fd39d"/>
+  <path d="M220 284l26 26 48-52" fill="none" stroke="#1c241d" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
