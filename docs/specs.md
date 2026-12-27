@@ -42,6 +42,7 @@
 - Quantités : virgule acceptée, valeurs négatives refusées, 3 décimales au plus.
 - Rayons en français, avec une liste de départ que l'utilisateur complète. L'app en propose un selon le nom du produit.
 - Supprimer un rayon laisse ses produits « Sans rayon ».
+- Rappel de sauvegarde au bout de 7 jours, ou dès 5 produits si rien n'a encore été sauvegardé.
 - L'import remplace toutes les données, après aperçu et confirmation. Un fichier invalide ne modifie rien.
 
 ## Hors périmètre de la version 1

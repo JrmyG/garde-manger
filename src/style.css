@@ -76,6 +76,13 @@ h2 {
   border-top: 1px solid var(--border);
 }
 
+.update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -272,6 +279,10 @@ select {
 
 .help {
   color: var(--text-muted);
+}
+
+.text {
+  margin: 0;
 }
 
 .intro {
