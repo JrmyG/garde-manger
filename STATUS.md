@@ -9,3 +9,4 @@ Décisions:
 - 2026-12-27 : sauvegarde partagée vers Drive et lue par Claude pour les repas, sans clé API ni coût en plus
 - 2026-12-27 : la liste de l'app sert en magasin, car elle seule peut remplir le garde-manger
 - 2026-12-27 : ni vue-router, ni Pinia, ni Workbox, car le besoin est petit et le code reste relisible
+- 2026-12-27 : écran « Faire le point » ajouté, pour rattraper les consommations oubliées

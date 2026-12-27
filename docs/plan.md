@@ -82,6 +82,7 @@ Trois onglets en bas : **Courses** (accueil), **Garde-manger**, **Réglages**.
 | `#/courses/ranger` | Pour chaque article coché : quantité, date facultative, seuil si produit nouveau ; choix « ranger » ou « retirer seulement » |
 | `#/garde-manger` | Recherche, produits triés par péremption la plus proche, badges « périmé », « J-2 » (3 jours ou moins), « presque épuisé », bouton « − » pour les pièces |
 | `#/garde-manger/produit/:id` (ou `nouveau`) | Fiche, lots, consommer, ajouter un lot, supprimer |
+| `#/garde-manger/point` | « Faire le point » : tous les produits à la suite, quantité restante à corriger, un seul enregistrement |
 | `#/reglages` | Sauvegarder, importer, date de la dernière sauvegarde, rayons, version de l'app |
 
 **Parcours principal** : consommer un produit → il passe sous son seuil → suggestion dans Courses → un appui l'ajoute → cocher en magasin → « Ranger » → le lot arrive dans le garde-manger.
@@ -170,7 +171,7 @@ Une branche `feat/...` par étape, fusionnée dans `develop` après ton test, av
 | 2 | PWA et CI : manifeste, icônes, service worker, déploiement | Installer depuis Pages, ouvrir en mode avion |
 | 3 | Garde-manger : base v1, produits, lots, consommation | Créer un lait à deux dates, consommer, relancer l'app |
 | 4 | Courses : ajout, cochage, rayons | Faire une liste, cocher hors ligne |
-| 5 | Suggestions et rangement | Parcours principal complet |
+| 5 | Suggestions, rangement et « Faire le point » | Parcours principal complet, puis correction du stock |
 | 6 | Sauvegarde : partage vers Drive, téléchargement, import, rappel | Sauvegarder sur Drive, effacer les données, importer |
 | 7 | Lien Claude : « Coller une liste », puis tâche du jeudi adaptée. Je te montre le nouveau texte et j'attends ton accord avant de la modifier | Un jeudi complet : stock lu, plats proposés, liste collée |
 | 8 | Finitions : accessibilité, messages d'erreur, README | Une vraie semaine de courses, puis v1 |

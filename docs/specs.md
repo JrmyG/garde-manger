@@ -4,6 +4,8 @@
 - Ajout manuel d'un produit : nom, unité, rayon facultatif, seuil « presque épuisé ».
 - Un produit contient des lots : une quantité et une date de péremption facultative (un jour, sans heure).
 - Modifier les lots, consommer, modifier ou supprimer un produit.
+- « Faire le point » : parcourir tous les produits et corriger les quantités d'un coup, avant la sauvegarde du jeudi.
+- Suivre surtout ce qui périme et ce qui se rachète souvent, pas chaque épice.
 
 ## Courses
 - Liste à cocher, groupée par rayon, avec ajout manuel. C'est elle qui sert en magasin.
