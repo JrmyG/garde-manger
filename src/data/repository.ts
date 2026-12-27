@@ -1,4 +1,5 @@
 import { suggestAisle } from '../domain/aisles'
+import type { AppData } from '../domain/backup'
 import { UserError } from '../domain/errors'
 import { convertQuantity } from '../domain/quantity'
 import { findLine, findProduct, linkItem, toLines } from '../domain/shopping'
@@ -36,7 +37,7 @@ export interface PurchasedItem {
   lowThreshold: number
 }
 
-export async function loadAll(db: Database) {
+export async function loadAll(db: Database): Promise<AppData> {
   const tx = db.transaction(['products', 'shoppingItems', 'aisles'])
   const [products, shoppingItems, aisles] = await Promise.all([
     tx.objectStore('products').getAll(),
@@ -291,6 +292,21 @@ export async function saveStocktake(
     return { ...product, lots: setTotal(product.lots, quantity, crypto.randomUUID()) }
   })
   for (const product of changed) tx.store.put(product)
+  await tx.done
+}
+
+/** Import : remplace toutes les données, déjà vérifiées par `parseBackup`, en une transaction. */
+export async function replaceAll(db: Database, { products, shoppingItems, aisles }: AppData): Promise<void> {
+  const tx = db.transaction(['products', 'shoppingItems', 'aisles'], 'readwrite')
+  const productStore = tx.objectStore('products')
+  const itemStore = tx.objectStore('shoppingItems')
+  const aisleStore = tx.objectStore('aisles')
+  productStore.clear()
+  itemStore.clear()
+  aisleStore.clear()
+  for (const product of products) productStore.put(product)
+  for (const item of shoppingItems) itemStore.put(item)
+  for (const aisle of aisles) aisleStore.put(aisle)
   await tx.done
 }
 
