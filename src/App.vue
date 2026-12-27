@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, watchEffect, type Component } from 'vue'
+import { useAppUpdate } from './composables/useAppUpdate'
 import { paths, useRoute, type Route } from './router'
 import PantryView from './views/PantryView.vue'
 import SettingsView from './views/SettingsView.vue'
@@ -19,6 +20,7 @@ const tabs: Record<Route, Tab> = {
 }
 
 const route = useRoute()
+const { updateReady, applyUpdate } = useAppUpdate()
 const current = computed(() => tabs[route.value])
 
 watchEffect(() => {
@@ -31,6 +33,11 @@ watchEffect(() => {
     <h1>{{ current.label }}</h1>
     <component :is="current.view" />
   </main>
+
+  <div v-if="updateReady" class="update" role="status">
+    <span>Nouvelle version disponible</span>
+    <button type="button" class="button" @click="applyUpdate">Recharger</button>
+  </div>
 
   <nav class="tabs" aria-label="Navigation principale">
     <a

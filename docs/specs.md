@@ -4,11 +4,23 @@
 - Ajout manuel d'un produit : nom, unité, rayon facultatif, seuil « presque épuisé ».
 - Un produit contient des lots : une quantité et une date de péremption facultative (un jour, sans heure).
 - Modifier les lots, consommer, modifier ou supprimer un produit.
+- « Faire le point » : parcourir tous les produits et corriger les quantités d'un coup, avant la sauvegarde du jeudi.
+- Suivre surtout ce qui périme et ce qui se rachète souvent, pas chaque épice.
 
 ## Courses
 - Liste à cocher, groupée par rayon, avec ajout manuel. C'est elle qui sert en magasin.
 - Un produit coché peut passer dans le garde-manger.
-- Une liste préparée avec Claude peut être collée, avec un aperçu avant l'ajout.
+- Prix facultatif par article et total estimé, recalculé à chaque changement. L'app indique combien d'articles n'ont pas de prix.
+
+## Repas
+- Afficher le planning et les recettes de la semaine importés depuis Claude, même hors ligne.
+- « J'ai cuisiné » propose de retirer les ingrédients du stock, après vérification.
+
+## Import depuis Claude
+- L'app fournit une consigne à envoyer à Claude ; sa réponse, en JSON, se colle dans l'app.
+- Quatre usages : photos des placards (surtout au départ), liste de courses, ticket de caisse, repas de la semaine.
+- Un aperçu à corriger précède toujours l'enregistrement. Une quantité inconnue doit être complétée ou l'article retiré.
+- Un ticket range les achats dans le garde-manger avec les prix payés. L'utilisateur ajoute les dates, absentes du ticket.
 
 ## Lien entre les deux
 - Un produit presque épuisé est suggéré pour les courses, jamais ajouté automatiquement.
@@ -31,4 +43,10 @@
 - L'import remplace toutes les données, après aperçu et confirmation. Un fichier invalide ne modifie rien.
 
 ## Hors périmètre de la version 1
-Scan de code-barres, notifications, synchronisation entre appareils, comptes utilisateurs, sauvegarde Drive automatique, Claude intégré à l'app.
+Scan de code-barres, notifications, synchronisation entre appareils, comptes utilisateurs, sauvegarde Drive automatique, appel direct de Claude par l'app (clé API).
+
+Écarté : cartes de fidélité (utiles dans tous les magasins, donc plutôt Google Wallet ou une app séparée) ; promotions en direct (pas de source gratuite et fiable connue).
+
+## Plus tard
+- Historique des prix payés par enseigne, pour comparer et affiner l'estimation.
+- Transmettre date, enseigne et total d'un ticket à une future app de compta.

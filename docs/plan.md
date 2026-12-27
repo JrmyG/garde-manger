@@ -26,7 +26,10 @@ interface Product {
   lots: Lot[]                 // vide = épuisé
 }
 
-interface ShoppingBase { id: string; quantity: number | null; checked: boolean }
+interface ShoppingBase {
+  id: string; quantity: number | null; checked: boolean
+  price: number | null        // prix de la ligne entière, estimé, en euros
+}
 type ShoppingItem =
   | ShoppingBase & { kind: 'linked'; productId: string }
   | ShoppingBase & { kind: 'free'; name: string; unit: Unit; aisleId: string | null }
@@ -50,6 +53,7 @@ type ShoppingItem =
 | Supprimer un rayon | ses produits et articles passent en « Sans rayon », dans la même transaction |
 | Même nom | comparé sans casse, accents ni espaces superflus. Doublon refusé dans le garde-manger ; dans les courses, l'article est lié au produit existant |
 | Changer d'unité | aucune conversion ; l'app avertit s'il reste du stock |
+| Total estimé | somme des prix connus. Changer la quantité ajuste le prix en proportion |
 | Nombres | virgule acceptée, valeurs négatives refusées, arrondi à 3 décimales (`0.1 + 0.2`) |
 
 ### IndexedDB
@@ -64,24 +68,41 @@ Ta sauvegarde sur Google est une bonne idée : le même fichier protège tes don
 
 1. **App → Drive** : le bouton « Sauvegarder » ouvre le partage Android, tu choisis Drive. Pas de compte Google à connecter dans l'app. Si le partage est impossible, le fichier est téléchargé.
 2. **Drive → tâche du jeudi** : elle lit la sauvegarde la plus récente au lieu de te demander ce qu'il reste. Si elle date de plus de 2 jours, elle te le signale et te pose la question comme aujourd'hui.
-3. **Claude → app** : la liste validée arrive dans un bloc à copier, une ligne par article (`quantité | unité | nom | rayon`). « Coller une liste » affiche un aperçu, puis tu confirmes.
+3. **Claude → app** : un seul bloc JSON par semaine contient les courses, le planning et les recettes. « Coller » affiche un aperçu, puis tu confirmes.
 4. **Todoist** garde les repas du jour. La tâche n'y crée plus la liste de courses.
+
+### Importer depuis Claude
+- Format commun : `{ app, type, items }`, où `type` vaut `stock`, `shopping`, `receipt` ou `week`. `week` ajoute les repas et leurs recettes.
+- Article : `{ name, quantity, unit, aisle, price }`. Une valeur inconnue vaut `null`, jamais une supposition.
+- La consigne contient le format, les unités et les rayons de l'utilisateur, plus la liste de courses pour un ticket. Une nouvelle conversation suffit donc.
+- **Base** : « Copier la consigne », joindre la photo dans Claude, copier la réponse, « Coller ». Testé le 2026-12-27 sur une vraie photo : nom, quantité, unité et rayon justes.
+- **En plus, si le navigateur l'accepte** (`navigator.canShare`) : partager photo et consigne ensemble. La photo est d'abord convertie en JPEG, ce qui la réduit et retire sa position GPS.
+- **Leçons d'un test sur 5 photos** (41 produits reconnus, 9 sans quantité) :
+  - Emballage et reste sont deux choses différentes. La consigne demandera aussi `labelQuantity`, le contenu imprimé ; l'aperçu proposera « plein », « moitié » ou « presque vide » pour en déduire le reste.
+  - Une réponse peut oublier des produits cachés ou illisibles. La consigne demandera une liste `unread` (« boîte bleue, étagère du haut »), affichée comme pense-bête à compléter.
+  - L'aperçu montre d'abord les produits incomplets, puis les autres, à valider d'un coup. Chaque ligne peut être décochée.
+  - Les recettes devront reprendre les noms exacts du stock, sinon « J'ai cuisiné » ne retrouvera pas les ingrédients.
+  - Les tests automatiques utilisent des données inventées, jamais ce stock réel.
+- La réponse est une donnée non fiable : validation complète, puis aperçu. Rien n'est enregistré sans confirmation.
+- Ticket : la même conversation peut noter le montant réel des courses pour le bilan mensuel.
 
 **Repoussé après la v1**
 - *Sauvegarde Drive automatique* : sans serveur, Google ne fournit que des accès courts, à renouveler par un appui. Elle ne serait donc pas vraiment automatique. L'app affiche plutôt un rappel si la dernière sauvegarde a plus de 7 jours.
-- *Claude dans l'app* : la clé API serait dans le navigateur, ce qu'Anthropic déconseille, et l'usage serait facturé hors abonnement. À étudier avec un petit relais en ligne si le copier-coller te gêne.
+- *Appel direct de Claude par l'app* : la clé API serait dans le navigateur, ce qu'Anthropic déconseille, et l'usage serait payant avec un abonnement Pro. Le format d'import resterait le même.
 
 ## 2. Écrans et parcours
 
-Trois onglets en bas : **Courses** (accueil), **Garde-manger**, **Réglages**.
+Quatre onglets en bas : **Courses** (accueil), **Garde-manger**, **Repas** (étape 8), **Réglages**.
 
 | Route | Contenu |
 |---|---|
-| `#/courses` | Ajout rapide avec produits connus proposés, liste par rayon, section « À racheter ? », boutons « Ranger (n) » et « Coller une liste » |
-| `#/courses/coller` | Zone de texte, aperçu des lignes reconnues ou à corriger, puis ajout |
+| `#/courses` | Ajout rapide avec produits connus proposés, liste par rayon, section « À racheter ? », boutons « Ranger (n) » et « Importer », total estimé en bas |
+| `#/importer` | Choix (placards, courses, ticket, semaine), copier la consigne, coller la réponse, aperçu à corriger, confirmer |
+| `#/repas` | Plat du jour, planning, recettes, « J'ai cuisiné » |
 | `#/courses/ranger` | Pour chaque article coché : quantité, date facultative, seuil si produit nouveau ; choix « ranger » ou « retirer seulement » |
 | `#/garde-manger` | Recherche, produits triés par péremption la plus proche, badges « périmé », « J-2 » (3 jours ou moins), « presque épuisé », bouton « − » pour les pièces |
 | `#/garde-manger/produit/:id` (ou `nouveau`) | Fiche, lots, consommer, ajouter un lot, supprimer |
+| `#/garde-manger/point` | « Faire le point » : tous les produits à la suite, quantité restante à corriger, un seul enregistrement |
 | `#/reglages` | Sauvegarder, importer, date de la dernière sauvegarde, rayons, version de l'app |
 
 **Parcours principal** : consommer un produit → il passe sous son seuil → suggestion dans Courses → un appui l'ajoute → cocher en magasin → « Ranger » → le lot arrive dans le garde-manger.
@@ -99,7 +120,7 @@ scripts/build-sw.mjs   génère dist/sw.js après le build
 src/
   main.ts  App.vue  router.ts  style.css  sw-template.js
   domain/          règles pures, sans Vue ni IndexedDB : types, stock, shopping, aisles,
-                   quantity, dates, backup, pasted-list
+                   quantity, dates, backup, claude-import, meals
   data/            db.ts (ouverture, migrations), repository.ts (transactions)
   composables/     useStore.ts, useAppUpdate.ts
   views/           un fichier par écran
@@ -143,7 +164,7 @@ Le lien avec Drive et Claude n'ajoute aucune dépendance.
 ## 5. Tests et mise en ligne
 
 **Tests automatiques**
-- `domain/` : consommation sur plusieurs lots, seuil, suggestions, noms, virgules et arrondis, jours autour de minuit et du changement d'heure, rayon proposé, liste collée (lignes invalides, doublons, rayon inconnu).
+- `domain/` : consommation sur plusieurs lots, seuil, suggestions, noms, virgules et arrondis, jours autour de minuit et du changement d'heure, rayon proposé, import depuis Claude (texte autour du JSON, champs invalides, doublons, rayon inconnu), total estimé.
 - `data/` : création de la base et des rayons, rangement en une transaction, double appui sans doublon, suppression d'un produit lié ou d'un rayon utilisé.
 - Sauvegarde : export puis import identique ; fichier corrompu, d'une autre app ou d'une version future refusé sans perte.
 
@@ -169,11 +190,12 @@ Une branche `feat/...` par étape, fusionnée dans `develop` après ton test, av
 | 1 | Socle : Vite, onglets, styles, premier test, `CLAUDE.md` et `specs.md` complétés | Naviguer, bouton Retour |
 | 2 | PWA et CI : manifeste, icônes, service worker, déploiement | Installer depuis Pages, ouvrir en mode avion |
 | 3 | Garde-manger : base v1, produits, lots, consommation | Créer un lait à deux dates, consommer, relancer l'app |
-| 4 | Courses : ajout, cochage, rayons | Faire une liste, cocher hors ligne |
-| 5 | Suggestions et rangement | Parcours principal complet |
+| 4 | Courses : ajout, cochage, rayons, prix facultatif et total estimé | Faire une liste, cocher hors ligne |
+| 5 | Suggestions, rangement et « Faire le point » | Parcours principal complet, puis correction du stock |
 | 6 | Sauvegarde : partage vers Drive, téléchargement, import, rappel | Sauvegarder sur Drive, effacer les données, importer |
-| 7 | Lien Claude : « Coller une liste », puis tâche du jeudi adaptée. Je te montre le nouveau texte et j'attends ton accord avant de la modifier | Un jeudi complet : stock lu, plats proposés, liste collée |
-| 8 | Finitions : accessibilité, messages d'erreur, README | Une vraie semaine de courses, puis v1 |
+| 7 | Importer depuis Claude : placards, courses, ticket. Tâche du jeudi adaptée, après accord sur le texte | Photo d'un placard et d'un ticket, puis un jeudi complet |
+| 8 | Repas : planning, recettes, « J'ai cuisiné ». Première migration de la base (version 2) | Cuisiner une recette et voir le stock baisser |
+| 9 | Finitions : accessibilité, messages d'erreur, README | Une vraie semaine de courses, puis v1 |
 
 **Pas de vraies données avant l'étape 6** : sans export, un incident les perdrait.
 
@@ -182,20 +204,21 @@ Une branche `feat/...` par étape, fusionnée dans `develop` après ton test, av
 ## 7. Pièges
 
 1. **Domaine partagé** : tous tes projets Pages vivent sur `jrmyg.github.io`, donc partagent IndexedDB, caches et quota. Noms préfixés, et le service worker ne supprime que ses propres caches. Effacer les données du site touche toutes tes apps.
-2. **L'adresse Wi-Fi du PC ne suffit pas** : en `http://192.168…`, ni service worker ni `crypto.randomUUID()`. D'où l'USB.
-3. **Données effaçables par Android** : l'app demande un stockage persistant, que Chrome peut refuser. La copie sur Drive est la vraie sauvegarde, mais elle demande un geste : tout ce qui suit la dernière copie peut être perdu.
-4. **Données séparées par adresse** : celles de `localhost` n'apparaissent pas sur la version en ligne.
-5. **Proxies Vue** : IndexedDB refuse un objet `reactive` (`DataCloneError`). On utilise `shallowRef` et des objets simples.
-6. **Transactions IndexedDB** : elles se ferment dès qu'on attend autre chose que la base. Tout calcul se fait avant ou de façon synchrone.
-7. **Deux onglets pendant une migration** : l'ancien bloque le nouveau. Il ferme sa connexion et demande un rechargement.
-8. **Retour à une ancienne version** : elle ne peut pas ouvrir une base plus récente. Après une migration, on corrige par une nouvelle version.
-9. **`toISOString()` donne le jour UTC** : faux juste après minuit en France. Le jour est construit en heure locale.
-10. **`develop` → `main` par « merge commit »**, jamais « squash » : sinon les branches divergent et créent de faux conflits.
-11. **Règle des 7 jours** : elle est sur ton PC, pas dans le dépôt. Je l'ajoute au `.npmrc` du projet. Une mise à jour de sécurité Dependabot ignore ce délai et peut donc être refusée en local.
-12. **Windows et Linux** : la CI distingue les majuscules dans les imports, et `.gitattributes` fixe les fins de ligne.
-13. **Dépôt public** : aucune sauvegarde réelle dans Git (`garde-manger-*.txt` ignoré), et le texte de ta tâche du jeudi n'y va pas non plus. Ton commit existant utilise déjà ton adresse GitHub anonyme.
-14. **Partage vers Drive à vérifier tôt** : la prise en charge dépend du téléphone. Je le teste au début de l'étape 6, avec la lecture du fichier par Claude. Repli : téléchargement, puis envoi manuel.
-15. **Drive accumule les fichiers** : chaque sauvegarde en crée un nouveau. La tâche prend le plus récent, et tu supprimes les anciens quand tu veux.
+2. **Données séparées par navigateur** : Chrome et Opera GX ont chacun leur garde-manger. Installer et utiliser l'app dans un seul, de préférence Chrome.
+3. **L'adresse Wi-Fi du PC ne suffit pas** : en `http://192.168…`, ni service worker ni `crypto.randomUUID()`. D'où l'USB.
+4. **Données effaçables par Android** : l'app demande un stockage persistant, que Chrome peut refuser. La copie sur Drive est la vraie sauvegarde, mais elle demande un geste : tout ce qui suit la dernière copie peut être perdu.
+5. **Données séparées par adresse** : celles de `localhost` n'apparaissent pas sur la version en ligne.
+6. **Proxies Vue** : IndexedDB refuse un objet `reactive` (`DataCloneError`). On utilise `shallowRef` et des objets simples.
+7. **Transactions IndexedDB** : elles se ferment dès qu'on attend autre chose que la base. Tout calcul se fait avant ou de façon synchrone.
+8. **Deux onglets pendant une migration** : l'ancien bloque le nouveau. Il ferme sa connexion et demande un rechargement.
+9. **Retour à une ancienne version** : elle ne peut pas ouvrir une base plus récente. Après une migration, on corrige par une nouvelle version.
+10. **`toISOString()` donne le jour UTC** : faux juste après minuit en France. Le jour est construit en heure locale.
+11. **`develop` → `main` par « merge commit »**, jamais « squash » : sinon les branches divergent et créent de faux conflits.
+12. **Règle des 7 jours** : elle est sur ton PC, pas dans le dépôt. Je l'ajoute au `.npmrc` du projet. Une mise à jour de sécurité Dependabot ignore ce délai et peut donc être refusée en local.
+13. **Windows et Linux** : la CI distingue les majuscules dans les imports, et `.gitattributes` fixe les fins de ligne.
+14. **Dépôt public** : aucune sauvegarde réelle dans Git (`garde-manger-*.txt` ignoré), et le texte de ta tâche du jeudi n'y va pas non plus. Ton commit existant utilise déjà ton adresse GitHub anonyme.
+15. **Partage vers Drive à vérifier tôt** : la prise en charge dépend du téléphone. Je le teste au début de l'étape 6, avec la lecture du fichier par Claude. Repli : téléchargement, puis envoi manuel.
+16. **Drive accumule les fichiers** : chaque sauvegarde en crée un nouveau. La tâche prend le plus récent, et tu supprimes les anciens quand tu veux.
 
 ## Vérification
 
