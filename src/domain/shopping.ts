@@ -119,7 +119,7 @@ export function scalePrice(
   return roundPrice((price * roundQuantity(after.quantity)) / previous)
 }
 
-export function estimateTotal(items: readonly ShoppingItem[]): { total: number; missing: number } {
+export function estimateTotal(items: readonly { price: number | null }[]): { total: number; missing: number } {
   return {
     total: roundPrice(items.reduce((sum, { price }) => sum + (price ?? 0), 0)),
     missing: items.filter(({ price }) => price === null).length,

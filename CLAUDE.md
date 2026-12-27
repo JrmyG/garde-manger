@@ -31,4 +31,4 @@ L'adresse Wi-Fi du PC ne suffit pas : hors `localhost` et HTTPS, le navigateur b
 - Le jour courant se construit en heure locale : `toISOString()` donne le jour UTC.
 - Dépôt public : aucune sauvegarde réelle ni donnée personnelle.
 - Nouveau champ enregistré : l'ajouter aussi à `parseBackup` (`src/domain/backup.ts`), sinon l'import le perd. Les anciennes sauvegardes doivent rester lisibles.
-- Essais automatiques dans le navigateur : ouvrir `http://[::1]:4173/garde-manger/`, dont la base est séparée. Celle de `localhost` contient les essais de Jérémy.
+- Essais automatiques : Chrome avec un profil temporaire (`--user-data-dir`). Le navigateur intégré de Claude contient les essais de Jérémy, ne pas y toucher.

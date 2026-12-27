@@ -82,7 +82,7 @@ function removeChecked() {
     </ul>
   </section>
 
-  <div v-if="checkedIds.length > 0" class="checked-actions">
+  <div v-if="checkedIds.length > 0" class="button-pair spaced">
     <a class="button" :href="paths.putAway">Ranger ({{ checkedIds.length }})</a>
     <button type="button" class="button secondary" :disabled="busy" @click="removeChecked">Retirer sans ranger</button>
   </div>
@@ -109,6 +109,8 @@ function removeChecked() {
       </li>
     </ul>
   </section>
+
+  <a class="button secondary import-link" :href="paths.import">Importer depuis Claude</a>
 
   <div class="actions">
     <p v-if="lines.length > 0" class="estimate">

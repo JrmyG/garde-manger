@@ -51,7 +51,10 @@ const takeOne = (id: string) => run(() => changeLots(id, (lots) => consume(lots,
   </template>
 
   <div class="actions">
-    <a v-if="products.length > 0" class="button secondary" :href="paths.stocktake">Faire le point</a>
+    <div class="button-pair">
+      <a class="button secondary" :href="paths.import">Importer</a>
+      <a v-if="products.length > 0" class="button secondary" :href="paths.stocktake">Faire le point</a>
+    </div>
     <a class="button" :href="productPath(null)">Ajouter un produit</a>
   </div>
 </template>
