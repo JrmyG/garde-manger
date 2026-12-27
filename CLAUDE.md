@@ -1,3 +1,24 @@
 # Garde-manger
-PWA de courses et de garde-manger. Périmètre : `docs/specs.md`. Avancement : `STATUS.md`.
-Stack prévue : Vue + TypeScript, IndexedDB, GitHub Pages. Commandes et pièges à compléter après la mise en place.
+PWA de courses et de garde-manger. Périmètre et règles métier : `docs/specs.md`. Avancement : `STATUS.md`.
+Plan technique et étapes : `docs/plan.md`.
+Stack : Vue + TypeScript, Vite, Vitest, puis IndexedDB (`idb`) et GitHub Pages.
+
+## Commandes
+- `npm run dev` : développement, http://localhost:5173/garde-manger/
+- `npm run typecheck`, `npm test`, `npm run build` : à lancer avant de dire qu'une tâche est finie
+- `npm run preview` : version construite, http://localhost:4173/garde-manger/ (faire `build` avant)
+
+## Tester sur Android
+1. Activer le débogage USB sur le téléphone, le brancher, accepter la demande.
+2. Dans Chrome sur le PC : `chrome://inspect/#devices`, « Port forwarding », `4173` vers `localhost:4173`.
+3. Sur le téléphone : `http://localhost:4173/garde-manger/`.
+
+L'adresse Wi-Fi du PC ne suffit pas : hors `localhost` et HTTPS, le navigateur bloque service worker et `crypto.randomUUID()`.
+
+## Pièges
+- TypeScript reste en 6.0.x : le serveur de langage installé ne reconnaît pas la 7.
+- Routes en `#/...` : GitHub Pages renverrait une 404 au rechargement d'une autre adresse.
+- Toutes les apps GitHub Pages du compte partagent le même domaine, donc IndexedDB et les caches : préfixer les noms par `garde-manger`.
+- Ne jamais donner un objet `reactive` à IndexedDB (`DataCloneError`) : `shallowRef` et objets simples.
+- Le jour courant se construit en heure locale : `toISOString()` donne le jour UTC.
+- Dépôt public : aucune sauvegarde réelle ni donnée personnelle.
