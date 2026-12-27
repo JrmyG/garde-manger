@@ -7,6 +7,11 @@
   --text-muted: light-dark(#566057, #a9b5aa);
   --accent: light-dark(#2b6a39, #8fd39d);
   --border: light-dark(#dde2da, #344036);
+  --input-border: light-dark(#7c877d, #7f8c81);
+  --danger: light-dark(#a4261d, #ffaca3);
+  --danger-background: light-dark(#fbe4e1, #4b1f1b);
+  --warning: light-dark(#734a00, #f5cf83);
+  --warning-background: light-dark(#fdedc8, #453510);
   --touch-target: 44px;
 
   font-family: system-ui, sans-serif;
@@ -25,15 +30,19 @@ body {
   margin: 0;
 }
 
-/* dvh : hauteur réellement visible, barre d'adresse de Chrome comprise */
+/* dvh : hauteur réellement visible, barre d'adresse de Chrome comprise.
+   Seul .screen défile : les onglets restent en place. */
 #app {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  height: 100dvh;
 }
 
 .screen {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
   width: 100%;
   max-width: 40rem;
   margin: 0 auto;
@@ -43,6 +52,12 @@ body {
 h1 {
   margin: 0 0 1rem;
   font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.125rem;
 }
 
 .empty {
@@ -52,8 +67,6 @@ h1 {
 }
 
 .update {
-  position: sticky;
-  bottom: calc(var(--touch-target) + 1rem + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -64,14 +77,203 @@ h1 {
 }
 
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: var(--touch-target);
   padding: 0 1rem;
   font: inherit;
   font-weight: 700;
   color: var(--background);
   background: var(--accent);
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 0.5rem;
+  text-decoration: none;
+}
+
+.button:disabled {
+  opacity: 0.6;
+}
+
+.button.secondary {
+  color: var(--accent);
+  background: transparent;
+  border-color: var(--accent);
+}
+
+.button.danger {
+  color: var(--danger);
+  background: transparent;
+  border-color: var(--danger);
+}
+
+.button.square {
+  flex: none;
+  width: var(--touch-target);
+  padding: 0;
+  font-size: 1.5rem;
+}
+
+/* Action principale : en bas de l'écran, même si la liste est courte (margin-top: auto) */
+.actions {
+  position: sticky;
+  bottom: -1rem;
+  display: grid;
+  margin: auto -1rem -1rem;
+  padding: 0.75rem 1rem;
+  background: var(--background);
+}
+
+.back {
+  display: inline-flex;
+  align-self: start;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.card {
+  flex: none;
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+  padding: 0.625rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.row-title {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.row-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.badge {
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--border);
+  border-radius: 1rem;
+}
+
+.badge.soon {
+  color: var(--warning);
+  background: var(--warning-background);
+}
+
+.badge.expired {
+  color: var(--danger);
+  background: var(--danger-background);
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.inline-form {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.inline-form .field {
+  flex: 1;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+/* 16 px au minimum : en dessous, certains navigateurs zooment à la saisie */
+input,
+select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--input-border);
+  border-radius: 0.5rem;
+}
+
+.search {
+  margin-bottom: 0.5rem;
+}
+
+.help,
+.error {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.help {
+  color: var(--text-muted);
+}
+
+.error {
+  color: var(--danger);
+}
+
+dialog {
+  width: min(26rem, calc(100% - 2rem));
+  padding: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
 }
 
 .version {
@@ -81,8 +283,6 @@ h1 {
 }
 
 .tabs {
-  position: sticky;
-  bottom: 0;
   display: flex;
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--surface);

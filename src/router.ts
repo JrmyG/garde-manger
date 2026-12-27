@@ -1,20 +1,43 @@
-import { onMounted, onUnmounted, readonly, ref } from 'vue'
+import { onMounted, onUnmounted, readonly, shallowRef } from 'vue'
 
-export type Route = 'shopping' | 'pantry' | 'settings'
+export type Tab = 'shopping' | 'pantry' | 'settings'
 
-// `satisfies` vérifie que chaque route a son adresse, sans perdre les valeurs exactes.
+// `id: null` : création d'un produit.
+export type Route = { name: Tab } | { name: 'product'; id: string | null }
+
+// `satisfies` vérifie que chaque onglet a son adresse, sans perdre les valeurs exactes.
 export const paths = {
   shopping: '#/courses',
   pantry: '#/garde-manger',
   settings: '#/reglages',
-} satisfies Record<Route, string>
+} satisfies Record<Tab, string>
+
+const PRODUCT_PREFIX = `${paths.pantry}/produit/`
+const NEW_PRODUCT = 'nouveau'
+
+export function productPath(id: string | null): string {
+  return PRODUCT_PREFIX + (id ?? NEW_PRODUCT)
+}
 
 /** Une adresse inconnue ramène à l'accueil plutôt qu'à une page vide. */
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/\/+$/, '')
-  if (path === paths.pantry) return 'pantry'
-  if (path === paths.settings) return 'settings'
-  return 'shopping'
+  if (path.startsWith(PRODUCT_PREFIX)) {
+    const id = path.slice(PRODUCT_PREFIX.length)
+    return { name: 'product', id: id === NEW_PRODUCT ? null : id }
+  }
+  if (path === paths.pantry) return { name: 'pantry' }
+  if (path === paths.settings) return { name: 'settings' }
+  return { name: 'shopping' }
+}
+
+// Vrai dès qu'on a changé d'écran dans l'app : revenir en arrière ne la quittera pas.
+let hasHistory = false
+
+/** Ferme une fiche : revient en arrière, ou ouvre `fallback` si l'app a démarré sur elle. */
+export function goBack(fallback: string) {
+  if (hasHistory) history.back()
+  else location.replace(fallback)
 }
 
 /**
@@ -22,8 +45,9 @@ export function parseRoute(hash: string): Route {
  * le navigateur gère l'historique, donc le bouton Retour d'Android, tout seul.
  */
 export function useRoute() {
-  const route = ref<Route>(parseRoute(location.hash))
+  const route = shallowRef<Route>(parseRoute(location.hash))
   const update = () => {
+    hasHistory = true
     route.value = parseRoute(location.hash)
   }
 
