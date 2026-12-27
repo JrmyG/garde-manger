@@ -55,6 +55,22 @@ describe('saveProduct', () => {
     expect(await onlyProduct()).toEqual({ ...before, name: 'Lait bio', aisleId: null })
   })
 
+  it('convertit les lots avec l’unité, sauf si c’est impossible', async () => {
+    await saveProduct(db, null, { ...milk, unit: 'l' }, { quantity: 5.25, expiresOn: null })
+    const { id } = await onlyProduct()
+    await saveProduct(db, id, { ...milk, unit: 'cl' })
+    expect((await onlyProduct()).lots[0]?.quantity).toBe(525)
+    await saveProduct(db, id, { ...milk, unit: 'piece' })
+    expect((await onlyProduct()).lots[0]?.quantity).toBe(525)
+  })
+
+  it('refuse un changement d’unité qui ramènerait un lot à zéro', async () => {
+    await saveProduct(db, null, { ...milk, unit: 'ml' }, { quantity: 0.4, expiresOn: null })
+    const before = await onlyProduct()
+    await expect(saveProduct(db, before.id, { ...milk, unit: 'l' })).rejects.toThrow('trop petit')
+    expect(await onlyProduct()).toEqual(before)
+  })
+
   it('crée un rayon, puis le réutilise si le nom existe', async () => {
     await saveProduct(db, null, { ...milk, aisle: { newName: 'Bio' } })
     await saveProduct(db, null, { ...milk, name: 'Riz', aisle: { newName: ' bio ' } })

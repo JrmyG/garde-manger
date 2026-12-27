@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultAisles, suggestAisle } from '../../src/domain/aisles'
 import { daysBetween, toDay } from '../../src/domain/dates'
-import { formatQuantity, parseQuantity, toInput } from '../../src/domain/quantity'
+import { compatibleUnits, convertQuantity, formatQuantity, parseQuantity, toInput } from '../../src/domain/quantity'
 import { normalizeName } from '../../src/domain/text'
 
 describe('parseQuantity', () => {
@@ -15,6 +15,24 @@ describe('parseQuantity', () => {
 
   it('relit ce qu’elle affiche dans un champ', () => {
     expect(parseQuantity(toInput(1234.5))).toBe(1234.5)
+  })
+})
+
+describe('conversions', () => {
+  it.each([
+    [75, 'cl', 'l', 0.75], [750, 'ml', 'l', 0.75], [0.75, 'l', 'cl', 75], [1, 'ml', 'l', 0.001],
+    [250, 'g', 'kg', 0.25], [1.5, 'kg', 'g', 1500], [2, 'piece', 'piece', 2],
+  ] as const)('%s %s en %s = %s', (value, from, to, expected) =>
+    expect(convertQuantity(value, from, to)).toBe(expected),
+  )
+
+  it.each([['g', 'ml'], ['piece', 'l'], ['kg', 'piece']] as const)('refuse %s vers %s', (from, to) =>
+    expect(convertQuantity(1, from, to)).toBeNull(),
+  )
+
+  it('ne propose que les unités de la même famille', () => {
+    expect(compatibleUnits('l')).toEqual(['ml', 'cl', 'l'])
+    expect(compatibleUnits('piece')).toEqual(['piece'])
   })
 })
 

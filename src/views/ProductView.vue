@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
 import LotDialog from '../components/LotDialog.vue'
+import QuantityField from '../components/QuantityField.vue'
 import StockBadges from '../components/StockBadges.vue'
 import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
@@ -8,7 +9,7 @@ import type { ProductDetails } from '../data/repository'
 import { suggestAisle } from '../domain/aisles'
 import { formatDay } from '../domain/dates'
 import { UserError } from '../domain/errors'
-import { formatQuantity, parseQuantity, toInput, unitLabels } from '../domain/quantity'
+import { convertQuantity, formatQuantity, parseQuantity, toInput, unitLabels } from '../domain/quantity'
 import { consume, expiryBadge, sortLots, totalQuantity } from '../domain/stock'
 import { units, type Unit } from '../domain/types'
 import { goBack, paths } from '../router'
@@ -43,6 +44,17 @@ watch(
   },
 )
 
+// Fiche existante : le seuil suit l'unité, comme les lots à l'enregistrement.
+// À la création, on ne touche pas au nombre : il vient d'être tapé pour la nouvelle unité.
+watch(
+  () => form.unit,
+  (unit, previous) => {
+    const threshold = parseQuantity(form.lowThreshold)
+    if (props.id === null || threshold === null) return
+    form.lowThreshold = toInput(convertQuantity(threshold, previous, unit) ?? threshold)
+  },
+)
+
 function readQuantity(input: string, label: string): number {
   const value = parseQuantity(input)
   if (value === null) throw new UserError(`${label} : indique un nombre, par exemple 1,5.`)
@@ -56,9 +68,9 @@ function readAisle(): ProductDetails['aisle'] {
 
 async function save() {
   const stock = product.value && product.value.lots.length > 0 ? product.value : null
-  if (stock && stock.unit !== form.unit) {
+  if (stock && convertQuantity(1, stock.unit, form.unit) === null) {
     const total = totalQuantity(stock.lots)
-    const message = `Aucune conversion : ${formatQuantity(total, stock.unit)} deviendra ${formatQuantity(total, form.unit)}. Continuer ?`
+    const message = `Pas de conversion possible : ${formatQuantity(total, stock.unit)} deviendra ${formatQuantity(total, form.unit)}. Continuer ?`
     if (!confirm(message)) return
   }
 
@@ -83,14 +95,17 @@ async function remove() {
 }
 
 const consumed = ref(product.value?.unit === 'piece' ? '1' : '')
+const consumedUnit = ref(product.value?.unit ?? ('piece' as Unit))
 async function takeSome() {
-  const id = props.id
-  if (id === null) return
+  const current = product.value
+  if (!current) return
   const done = await runStock(async () => {
-    const quantity = readQuantity(consumed.value, 'Quantité')
-    await changeLots(id, (lots) => consume(lots, quantity))
+    const typed = readQuantity(consumed.value, 'Quantité')
+    const quantity = convertQuantity(typed, consumedUnit.value, current.unit)
+    if (quantity === null) throw new UserError('Cette unité ne convient pas au produit.')
+    await changeLots(current.id, (lots) => consume(lots, quantity))
   })
-  if (done && product.value?.unit !== 'piece') consumed.value = ''
+  if (done && current.unit !== 'piece') consumed.value = ''
 }
 </script>
 
@@ -131,10 +146,12 @@ async function takeSome() {
       </ul>
 
       <form v-if="product.lots.length > 0" class="inline-form" @submit.prevent="takeSome">
-        <label class="field">
-          Consommer ({{ unitLabels[product.unit] }})
-          <input v-model="consumed" inputmode="decimal" autocomplete="off" required />
-        </label>
+        <QuantityField
+          v-model:quantity="consumed"
+          v-model:unit="consumedUnit"
+          label="Consommer"
+          :product-unit="product.unit"
+        />
         <button class="button" :disabled="stockBusy">Retirer</button>
       </form>
       <p v-if="stockError" class="error" role="alert">{{ stockError }}</p>

@@ -1,5 +1,5 @@
 import { UserError } from '../domain/errors'
-import { putLot } from '../domain/stock'
+import { convertLots, putLot } from '../domain/stock'
 import { normalizeName } from '../domain/text'
 import type { Aisle, Lot, Product, Unit } from '../domain/types'
 import type { Database } from './db'
@@ -24,7 +24,7 @@ export async function loadAll(db: Database): Promise<{ products: Product[]; aisl
   return { products, aisles: aisles.sort((a, b) => a.position - b.position) }
 }
 
-/** Crée le produit si `id` est null, sinon modifie sa fiche sans toucher à ses lots. */
+/** Crée le produit si `id` est null, sinon modifie sa fiche. Ses lots suivent un changement d'unité. */
 export async function saveProduct(
   db: Database,
   id: string | null,
@@ -46,9 +46,10 @@ export async function saveProduct(
   )
   if (sameName) throw new UserError(`« ${sameName.name} » existe déjà. Ajoute plutôt un lot.`)
 
+  const currentLots = current ? convertLots(current.lots, current.unit, details.unit) : []
   const lots = firstLot
-    ? putLot(current?.lots ?? [], { ...firstLot, id: crypto.randomUUID() })
-    : (current?.lots ?? [])
+    ? putLot(currentLots, { ...firstLot, id: crypto.randomUUID() })
+    : currentLots
   const { aisleId, created } = resolveAisle(details.aisle, aisles)
 
   if (created) aisleStore.put(created)

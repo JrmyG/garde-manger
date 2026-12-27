@@ -1,4 +1,4 @@
-export const units = ['piece', 'g', 'kg', 'ml', 'l'] as const
+export const units = ['piece', 'g', 'kg', 'ml', 'cl', 'l'] as const
 // Le type est déduit de la liste ci-dessus : une seule source à maintenir.
 export type Unit = (typeof units)[number]
 

@@ -4,7 +4,7 @@ Prochaine étape: tester l'étape 3 sur Android par USB, puis fusionner feat/pan
 Décisions:
 - 2026-12-27 : PWA Vue + TypeScript sans serveur, car un seul utilisateur et hébergement gratuit sur GitHub Pages
 - 2026-12-27 : suggestion plutôt qu'ajout automatique aux courses, pour garder la main sur la liste
-- 2026-12-27 : nombre + unité sans conversion, et plusieurs lots par produit, pour des dates justes à chaque rachat
+- 2026-12-27 : nombre + unité, conversions exactes seulement (g/kg, ml/cl/L), et plusieurs lots par produit, pour des dates justes à chaque rachat
 - 2026-12-27 : rayons en français, complétables, avec un rayon proposé selon le produit
 - 2026-12-27 : sauvegarde partagée vers Drive et lue par Claude pour les repas, sans clé API ni coût en plus
 - 2026-12-27 : la liste de l'app sert en magasin, car elle seule peut remplir le garde-manger

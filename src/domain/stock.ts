@@ -1,8 +1,8 @@
 import { daysBetween } from './dates'
 import { UserError } from './errors'
-import { roundQuantity } from './quantity'
+import { convertQuantity, roundQuantity } from './quantity'
 import { normalizeName } from './text'
-import type { Lot, Product } from './types'
+import type { Lot, Product, Unit } from './types'
 
 const SOON_DAYS = 3
 
@@ -68,6 +68,15 @@ export function consume(lots: readonly Lot[], quantity: number): Lot[] {
 export function putLot(lots: readonly Lot[], lot: Lot): Lot[] {
   if (lot.quantity <= 0) throw new UserError('Indique une quantité supérieure à zéro.')
   return sortLots([...lots.filter(({ id }) => id !== lot.id), lot])
+}
+
+/** Lots après un changement d'unité. Entre pièces et poids ou volume, les nombres restent tels quels. */
+export function convertLots(lots: readonly Lot[], from: Unit, to: Unit): Lot[] {
+  return lots.map((lot) => {
+    const quantity = convertQuantity(lot.quantity, from, to) ?? lot.quantity
+    if (quantity <= 0) throw new UserError('Un lot est trop petit pour cette unité.')
+    return { ...lot, quantity }
+  })
 }
 
 export function removeLot(lots: readonly Lot[], lotId: string): Lot[] {

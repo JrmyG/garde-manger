@@ -5,7 +5,7 @@
 Gérer courses et garde-manger sur un téléphone Android, hors ligne, sans serveur. Le périmètre est validé (`docs/specs.md`), aucun code n'existe. Ce projet servira de modèle aux suivants : peu de dépendances, du code que tu peux relire en entier.
 
 **Tes réponses du 2026-12-27**
-- Quantité : nombre + unité (pièce, g, kg, ml, L), sans conversion.
+- Quantité : nombre + unité (pièce, g, kg, ml, cl, L). Conversion entre g et kg, et entre ml, cl et L seulement.
 - Plusieurs lots par produit, chacun avec sa date facultative.
 - Rayon facultatif, en français, liste complétable, avec un rayon proposé selon le produit.
 - Péremption : un jour seul, sans heure.
@@ -15,7 +15,7 @@ Gérer courses et garde-manger sur un téléphone Android, hors ligne, sans serv
 ## 1. Modèle de données
 
 ```ts
-type Unit = 'piece' | 'g' | 'kg' | 'ml' | 'l'
+type Unit = 'piece' | 'g' | 'kg' | 'ml' | 'cl' | 'l'
 interface Aisle { id: string; name: string; position: number }             // name en français
 
 interface Lot { id: string; quantity: number; expiresOn: string | null }   // 'AAAA-MM-JJ', jour seul
@@ -52,7 +52,7 @@ type ShoppingItem =
 | Supprimer un produit | son article de courses devient libre, dans la même transaction |
 | Supprimer un rayon | ses produits et articles passent en « Sans rayon », dans la même transaction |
 | Même nom | comparé sans casse, accents ni espaces superflus. Doublon refusé dans le garde-manger ; dans les courses, l'article est lié au produit existant |
-| Changer d'unité | aucune conversion ; l'app avertit s'il reste du stock |
+| Changer d'unité | lots et seuil convertis entre g et kg, ou ml, cl et L ; sinon les nombres restent et l'app avertit s'il reste du stock |
 | Total estimé | somme des prix connus. Changer la quantité ajuste le prix en proportion |
 | Nombres | virgule acceptée, valeurs négatives refusées, arrondi à 3 décimales (`0.1 + 0.2`) |
 

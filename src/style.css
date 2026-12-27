@@ -220,8 +220,22 @@ h2 {
   gap: 0.75rem;
 }
 
-.inline-form .field {
+.inline-form .quantity-field {
   flex: 1;
+}
+
+.quantity-field {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.quantity-field .field {
+  flex: 1;
+}
+
+/* L'unité garde une largeur fixe, le nombre prend le reste */
+.quantity-field .field + .field {
+  flex: 0 0 5rem;
 }
 
 .field {

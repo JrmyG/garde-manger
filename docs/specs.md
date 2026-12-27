@@ -30,7 +30,8 @@
 - Export et import dès la version 1. L'export se partage vers Google Drive et peut être lu par Claude pour proposer des repas.
 
 ## Règles métier
-- Unités : pièce, g, kg, ml, L. Aucune conversion ; changer d'unité avertit s'il reste du stock.
+- Unités : pièce, g, kg, ml, cl, L. Conversion automatique entre g et kg, et entre ml, cl et L : à la saisie, dans les recettes et au changement d'unité d'un produit.
+- Aucune conversion entre pièces, poids et volumes ; un tel changement avertit s'il reste du stock.
 - Presque épuisé : somme des lots inférieure ou égale au seuil.
 - Suggestion : produit presque épuisé et absent des courses. Calculée, jamais stockée.
 - Consommer retire du lot qui périme en premier ; les lots sans date passent en dernier.
