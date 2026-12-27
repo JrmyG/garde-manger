@@ -62,6 +62,9 @@ async function replace() {
     <button type="button" class="button" :class="{ secondary: canShare }" :disabled="busy" @click="save(download)">
       Télécharger
     </button>
+    <p v-if="!canShare" class="help">
+      Ce navigateur ne sait pas partager un fichier. Télécharge-le, puis dépose-le toi-même dans Drive.
+    </p>
     <p class="help">
       Tes données sont seulement sur ce téléphone. Garde une copie sur Drive : l’app ne peut pas vérifier qu’elle y est arrivée.
     </p>
