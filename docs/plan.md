@@ -77,6 +77,12 @@ Ta sauvegarde sur Google est une bonne idée : le même fichier protège tes don
 - La consigne contient le format, les unités et les rayons de l'utilisateur, plus la liste de courses pour un ticket. Une nouvelle conversation suffit donc.
 - **Base** : « Copier la consigne », joindre la photo dans Claude, copier la réponse, « Coller ». Testé le 2026-12-27 sur une vraie photo : nom, quantité, unité et rayon justes.
 - **En plus, si le navigateur l'accepte** (`navigator.canShare`) : partager photo et consigne ensemble. La photo est d'abord convertie en JPEG, ce qui la réduit et retire sa position GPS.
+- **Leçons d'un test sur 5 photos** (41 produits reconnus, 9 sans quantité) :
+  - Emballage et reste sont deux choses différentes. La consigne demandera aussi `labelQuantity`, le contenu imprimé ; l'aperçu proposera « plein », « moitié » ou « presque vide » pour en déduire le reste.
+  - Une réponse peut oublier des produits cachés ou illisibles. La consigne demandera une liste `unread` (« boîte bleue, étagère du haut »), affichée comme pense-bête à compléter.
+  - L'aperçu montre d'abord les produits incomplets, puis les autres, à valider d'un coup. Chaque ligne peut être décochée.
+  - Les recettes devront reprendre les noms exacts du stock, sinon « J'ai cuisiné » ne retrouvera pas les ingrédients.
+  - Les tests automatiques utilisent des données inventées, jamais ce stock réel.
 - La réponse est une donnée non fiable : validation complète, puis aperçu. Rien n'est enregistré sans confirmation.
 - Ticket : la même conversation peut noter le montant réel des courses pour le bilan mensuel.
 
