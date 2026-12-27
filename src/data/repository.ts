@@ -1,11 +1,12 @@
 import { suggestAisle } from '../domain/aisles'
 import type { AppData } from '../domain/backup'
+import type { ImportType } from '../domain/claudeImport'
 import { UserError } from '../domain/errors'
 import { convertQuantity } from '../domain/quantity'
-import { findLine, findProduct, linkItem, toLines } from '../domain/shopping'
+import { findLine, findProduct, linkItem, scalePrice, toLines } from '../domain/shopping'
 import { convertLots, putLot, setTotal } from '../domain/stock'
 import { cleanName, normalizeName } from '../domain/text'
-import type { Aisle, Lot, Product, Unit } from '../domain/types'
+import type { Aisle, Lot, Product, ShoppingItem, Unit } from '../domain/types'
 import type { Database } from './db'
 
 // Dans une transaction IndexedDB, n'attendre que la base : elle se ferme toute seule
@@ -293,6 +294,102 @@ export async function saveStocktake(
   })
   for (const product of changed) tx.store.put(product)
   await tx.done
+}
+
+/** Ligne d'un import Claude, vérifiée par l'utilisateur. */
+export interface ImportEntry {
+  name: string
+  /** Facultative pour les courses seulement. */
+  quantity: number | null
+  unit: Unit
+  aisleId: string | null
+  price: number | null
+  expiresOn: string | null
+}
+
+/**
+ * Enregistre un import Claude en une transaction.
+ * - stock : la quantité vue remplace celle enregistrée, comme « Faire le point » ;
+ * - receipt : l'achat s'ajoute au stock et quitte la liste de courses ;
+ * - shopping : l'article rejoint la liste, ou met à jour celui qui y est déjà.
+ */
+export async function importEntries(db: Database, type: ImportType, entries: readonly ImportEntry[]): Promise<void> {
+  const tx = db.transaction(['products', 'shoppingItems'], 'readwrite')
+  const productStore = tx.objectStore('products')
+  const itemStore = tx.objectStore('shoppingItems')
+  const [products, storedItems] = await Promise.all([productStore.getAll(), itemStore.getAll()])
+
+  // Tout calculer d'abord : une erreur ici n'a encore rien écrit.
+  const changedProducts = new Map<string, Product>()
+  const items = new Map(storedItems.map((item) => [item.id, item]))
+  const changedItems = new Map<string, ShoppingItem>()
+  const removedItems = new Set<string>()
+
+  for (const entry of entries) {
+    const name = cleanName(entry.name)
+    if (name === '') throw new UserError('Un produit n’a pas de nom.')
+    const convert = (unit: Unit) => {
+      const quantity = entry.quantity === null ? null : convertQuantity(entry.quantity, entry.unit, unit)
+      if (entry.quantity !== null && !quantity) throw new UserError(`« ${name} » : cette quantité ne convient pas.`)
+      return quantity
+    }
+    const allProducts = [...changedProducts.values(), ...products]
+    const known = findProduct(allProducts, name)
+    const line = findLine(toLines([...items.values()], allProducts), name)
+
+    if (type === 'shopping') {
+      const item = line
+        ? updateItem(line.item, line.unit, convert(line.unit), entry.price)
+        : createItem(entry, name, known, convert(known?.unit ?? entry.unit))
+      items.set(item.id, item)
+      changedItems.set(item.id, item)
+      continue
+    }
+
+    const product = known ?? {
+      id: crypto.randomUUID(), name, unit: entry.unit, aisleId: entry.aisleId, lowThreshold: 0, lots: [],
+    }
+    const quantity = convert(product.unit)
+    if (quantity === null) throw new UserError(`« ${name} » : indique la quantité.`)
+    // Un même produit vu deux fois sur les photos : le premier remplace, les suivants s'ajoutent.
+    const replaces = type === 'stock' && product.lots.length > 0 && !changedProducts.has(product.id)
+    const newLotId = crypto.randomUUID()
+    const lots = replaces
+      ? setTotal(product.lots, quantity, newLotId)
+      : putLot(product.lots, { id: newLotId, quantity, expiresOn: entry.expiresOn })
+    const saved = { ...product, lots }
+    changedProducts.set(saved.id, saved)
+
+    if (line && type === 'receipt') {
+      items.delete(line.item.id)
+      removedItems.add(line.item.id)
+    } else if (line?.item.kind === 'free') {
+      const linked = linkItem(line.item, line.unit, saved)
+      items.set(linked.id, linked)
+      changedItems.set(linked.id, linked)
+    }
+  }
+
+  for (const product of changedProducts.values()) productStore.put(product)
+  for (const item of changedItems.values()) itemStore.put(item)
+  for (const id of removedItems) itemStore.delete(id)
+  await tx.done
+}
+
+function createItem(entry: ImportEntry, name: string, product: Product | undefined, quantity: number | null): ShoppingItem {
+  const base = { id: crypto.randomUUID(), checked: false, quantity, price: entry.price }
+  return product
+    ? { ...base, kind: 'linked', productId: product.id }
+    : { ...base, kind: 'free', name, unit: entry.unit, aisleId: entry.aisleId }
+}
+
+/** Une valeur absente de l'import laisse celle de la liste. Le prix connu suit la nouvelle quantité. */
+function updateItem(item: ShoppingItem, unit: Unit, quantity: number | null, price: number | null): ShoppingItem {
+  const scaled =
+    item.price !== null && item.quantity !== null && quantity !== null
+      ? scalePrice(item.price, { quantity: item.quantity, unit }, { quantity, unit })
+      : item.price
+  return { ...item, quantity: quantity ?? item.quantity, price: price ?? scaled }
 }
 
 /** Import : remplace toutes les données, déjà vérifiées par `parseBackup`, en une transaction. */

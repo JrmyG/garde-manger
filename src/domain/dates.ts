@@ -7,6 +7,12 @@ export function toDay(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`
 }
 
+/** Vrai pour un jour AAAA-MM-JJ qui existe : « 2027-02-30 » a la bonne forme, mais pas la bonne valeur. */
+export function isDay(text: string): boolean {
+  const time = /^\d{4}-\d{2}-\d{2}$/.test(text) ? Date.parse(text) : NaN
+  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === text
+}
+
 // Une chaîne AAAA-MM-JJ est lue en UTC : pas de changement d'heure, tous les jours font 24 h.
 export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / DAY)
