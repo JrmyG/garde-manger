@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import { useAppUpdate } from './composables/useAppUpdate'
+import { useBackup } from './composables/useBackup'
 import { useStore } from './composables/useStore'
 import { paths, useRoute, type Route, type Tab } from './router'
 import PantryView from './views/PantryView.vue'
@@ -20,6 +21,7 @@ const tabs: Record<Tab, { label: string; icon: string }> = {
 const route = useRoute()
 const { status, start } = useStore()
 const { updateReady, applyUpdate } = useAppUpdate()
+const { reminder, postpone } = useBackup()
 const screen = useTemplateRef('screen')
 
 // Onglet allumé pour chaque écran.
@@ -65,6 +67,15 @@ start()
   <div v-if="updateReady" class="update" role="status">
     <span>Nouvelle version disponible</span>
     <button type="button" class="button" @click="applyUpdate">Recharger</button>
+  </div>
+
+  <!-- Un seul bandeau à la fois, et pas sur l'écran où l'on sauvegarde -->
+  <div v-else-if="status === 'ready' && reminder && route.name !== 'settings'" class="update" role="status">
+    <span>{{ reminder }}</span>
+    <span class="update-actions">
+      <button type="button" class="button secondary" @click="postpone">Plus tard</button>
+      <a class="button" :href="paths.settings">Sauvegarder</a>
+    </span>
   </div>
 
   <nav class="tabs" aria-label="Navigation principale">

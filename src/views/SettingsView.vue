@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
 import AisleDialog from '../components/AisleDialog.vue'
+import BackupSection from '../components/BackupSection.vue'
 import { useStore } from '../composables/useStore'
 import { version } from '../../package.json'
 
@@ -10,6 +11,8 @@ const aisleDialog = useTemplateRef('aisleDialog')
 
 <template>
   <h1>Réglages</h1>
+
+  <BackupSection />
 
   <section class="card" aria-labelledby="aisles-title">
     <h2 id="aisles-title">Rayons</h2>
@@ -25,6 +28,5 @@ const aisleDialog = useTemplateRef('aisleDialog')
   </section>
   <AisleDialog ref="aisleDialog" />
 
-  <p class="empty">La sauvegarde s’affichera ici.</p>
   <p class="version">Version {{ version }}</p>
 </template>
