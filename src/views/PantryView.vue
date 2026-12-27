@@ -1,3 +1,56 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import StockBadges from '../components/StockBadges.vue'
+import { useAction } from '../composables/useAction'
+import { useStore } from '../composables/useStore'
+import { formatQuantity } from '../domain/quantity'
+import { consume, matchesSearch, sortProducts, totalQuantity } from '../domain/stock'
+import { productPath } from '../router'
+
+const { products, changeLots } = useStore()
+const { error, run } = useAction()
+
+const search = ref('')
+const visible = computed(() =>
+  sortProducts(products.value).filter((product) => matchesSearch(product, search.value)),
+)
+
+const takeOne = (id: string) => run(() => changeLots(id, (lots) => consume(lots, 1)))
+</script>
+
 <template>
-  <p class="empty">Tes produits s’afficheront ici.</p>
+  <h1>Garde-manger</h1>
+
+  <p v-if="products.length === 0" class="empty">
+    Rien pour l’instant. Commence par un produit que tu rachètes souvent.
+  </p>
+  <template v-else>
+    <input v-model="search" type="search" class="search" placeholder="Rechercher" aria-label="Rechercher un produit" />
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <p v-if="visible.length === 0" class="empty">Aucun produit ne correspond.</p>
+    <ul class="list">
+      <li v-for="product in visible" :key="product.id" class="row">
+        <a class="row-main" :href="productPath(product.id)">
+          <span class="row-title">{{ product.name }}</span>
+          <span class="row-details">
+            {{ formatQuantity(totalQuantity(product.lots), product.unit) }}
+            <StockBadges :product="product" />
+          </span>
+        </a>
+        <button
+          v-if="product.unit === 'piece' && totalQuantity(product.lots) >= 1"
+          type="button"
+          class="button secondary square"
+          :aria-label="`Consommer 1 pièce : ${product.name}`"
+          @click="takeOne(product.id)"
+        >
+          −
+        </button>
+      </li>
+    </ul>
+  </template>
+
+  <div class="actions">
+    <a class="button" :href="productPath(null)">Ajouter un produit</a>
+  </div>
 </template>

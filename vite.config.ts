@@ -9,5 +9,9 @@ export default defineConfig({
   // Changer de port en silence donnerait l'impression de les avoir perdues.
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
-  test: { include: ['tests/**/*.test.ts'] },
+  test: {
+    include: ['tests/**/*.test.ts'],
+    // La CI tourne en UTC : sans ça, une erreur de fuseau n'y apparaîtrait pas.
+    env: { TZ: 'Europe/Paris' },
+  },
 })

@@ -1,7 +1,7 @@
 # Garde-manger
 PWA de courses et de garde-manger. Périmètre et règles métier : `docs/specs.md`. Avancement : `STATUS.md`.
 Plan technique et étapes : `docs/plan.md`.
-Stack : Vue + TypeScript, Vite, Vitest, puis IndexedDB (`idb`) et GitHub Pages.
+Stack : Vue + TypeScript, Vite, Vitest, IndexedDB (`idb`), GitHub Pages.
 
 ## Commandes
 - `npm run dev` : développement, http://localhost:5173/garde-manger/
@@ -27,5 +27,6 @@ L'adresse Wi-Fi du PC ne suffit pas : hors `localhost` et HTTPS, le navigateur b
 - Routes en `#/...` : GitHub Pages renverrait une 404 au rechargement d'une autre adresse.
 - Toutes les apps GitHub Pages du compte partagent le même domaine, donc IndexedDB et les caches : préfixer les noms par `garde-manger`.
 - Ne jamais donner un objet `reactive` à IndexedDB (`DataCloneError`) : `shallowRef` et objets simples.
+- Schéma de base publié : ne plus modifier son bloc dans `src/data/db.ts`, en ajouter un et le tester depuis l'ancienne version.
 - Le jour courant se construit en heure locale : `toISOString()` donne le jour UTC.
 - Dépôt public : aucune sauvegarde réelle ni donnée personnelle.
