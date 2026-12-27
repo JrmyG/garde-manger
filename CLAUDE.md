@@ -15,7 +15,14 @@ Stack : Vue + TypeScript, Vite, Vitest, puis IndexedDB (`idb`) et GitHub Pages.
 
 L'adresse Wi-Fi du PC ne suffit pas : hors `localhost` et HTTPS, le navigateur bloque service worker et `crypto.randomUUID()`.
 
+## Mise en ligne
+- Une PR de `develop` vers `main`, fusionnée par « merge commit » (jamais « squash »), met l'app en ligne après le job `check`.
+- Changer `version` dans `package.json` à chaque mise en ligne : elle s'affiche dans Réglages.
+- `scripts/build-sw.mjs` écrit `dist/sw.js` après le build. Sur `preview`, une nouvelle version s'applique avec le bandeau « Recharger ».
+- Icônes PNG : captures de `public/icons/icon.svg` par Chrome sans interface, à refaire si le SVG change.
+
 ## Pièges
+- Arrêter `dev` et `preview` avant `npm ci` : Windows verrouille leurs fichiers (`EPERM`).
 - TypeScript reste en 6.0.x : le serveur de langage installé ne reconnaît pas la 7.
 - Routes en `#/...` : GitHub Pages renverrait une 404 au rechargement d'une autre adresse.
 - Toutes les apps GitHub Pages du compte partagent le même domaine, donc IndexedDB et les caches : préfixer les noms par `garde-manger`.
