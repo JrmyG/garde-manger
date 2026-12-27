@@ -1,0 +1,110 @@
+import { convertQuantity, roundQuantity } from './quantity'
+import { normalizeName } from './text'
+import type { Aisle, Product, ShoppingItem, Unit } from './types'
+
+/** Article prêt à afficher : un article lié prend nom, unité et rayon de son produit. */
+export interface ShoppingLine {
+  item: ShoppingItem
+  name: string
+  unit: Unit
+  aisleId: string | null
+}
+
+export function toLines(items: readonly ShoppingItem[], products: readonly Product[]): ShoppingLine[] {
+  return items.flatMap((item) => {
+    // Après ce test, TypeScript sait que l'article est lié et que `productId` existe.
+    const source = item.kind === 'free' ? item : products.find(({ id }) => id === item.productId)
+    return source ? [{ item, name: source.name, unit: source.unit, aisleId: source.aisleId }] : []
+  })
+}
+
+export function findLine(lines: readonly ShoppingLine[], name: string): ShoppingLine | undefined {
+  return lines.find((line) => normalizeName(line.name) === normalizeName(name))
+}
+
+export interface AisleGroup {
+  id: string | null
+  name: string
+  lines: ShoppingLine[]
+}
+
+/** Groupes non vides, dans l'ordre des rayons. « Sans rayon » vient en dernier. */
+export function groupByAisle(lines: readonly ShoppingLine[], aisles: readonly Aisle[]): AisleGroup[] {
+  const known = new Set(aisles.map(({ id }) => id))
+  const sorted = [...lines].sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+  const groups: AisleGroup[] = aisles.map(({ id, name }) => ({
+    id,
+    name,
+    lines: sorted.filter((line) => line.aisleId === id),
+  }))
+  groups.push({
+    id: null,
+    name: 'Sans rayon',
+    lines: sorted.filter((line) => line.aisleId === null || !known.has(line.aisleId)),
+  })
+  return groups.filter((group) => group.lines.length > 0)
+}
+
+/** Lie un article libre à un produit. Une quantité impossible à convertir est à redonner. */
+export function linkItem(item: ShoppingItem, from: Unit, product: Product): ShoppingItem {
+  const quantity = item.quantity === null ? null : convertQuantity(item.quantity, from, product.unit)
+  return {
+    id: item.id,
+    checked: item.checked,
+    price: item.price,
+    quantity: quantity || null, // 0 après arrondi : quantité inconnue
+    kind: 'linked',
+    productId: product.id,
+  }
+}
+
+/** Produits connus à proposer pendant la saisie, sauf ceux déjà dans la liste. */
+export function suggestProducts(
+  search: string,
+  products: readonly Product[],
+  lines: readonly ShoppingLine[],
+  limit = 4,
+): Product[] {
+  const text = normalizeName(search)
+  if (text === '') return []
+  return products
+    .filter(({ name }) => normalizeName(name).includes(text) && !findLine(lines, name))
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+    .slice(0, limit)
+}
+
+function roundPrice(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
+/** Lit un prix (« 3,50 » ou « 3.5 € »). Renvoie null s'il n'est pas valable. */
+export function parsePrice(input: string): number | null {
+  const compact = input.replace(/[\s€]/g, '')
+  if (!/^\d{1,6}([.,]\d{1,2})?$/.test(compact)) return null
+  return Number(compact.replace(',', '.'))
+}
+
+const priceFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
+
+export function formatPrice(value: number): string {
+  return priceFormat.format(value)
+}
+
+/** Prix de la ligne après un changement de quantité : deux fois plus coûte deux fois plus. */
+export function scalePrice(
+  price: number,
+  before: { quantity: number; unit: Unit },
+  after: { quantity: number; unit: Unit },
+): number {
+  // On convertit l'ancienne quantité vers la nouvelle unité pour comparer des nombres comparables.
+  const previous = convertQuantity(before.quantity, before.unit, after.unit)
+  if (!previous || after.quantity <= 0) return price
+  return roundPrice((price * roundQuantity(after.quantity)) / previous)
+}
+
+export function estimateTotal(items: readonly ShoppingItem[]): { total: number; missing: number } {
+  return {
+    total: roundPrice(items.reduce((sum, { price }) => sum + (price ?? 0), 0)),
+    missing: items.filter(({ price }) => price === null).length,
+  }
+}

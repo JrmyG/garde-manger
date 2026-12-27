@@ -9,3 +9,8 @@ export function normalizeName(name: string): string {
     .replace(/\s+/g, ' ')
     .trim()
 }
+
+/** Nom à enregistrer : sans espaces au bord ni en double. */
+export function cleanName(name: string): string {
+  return name.trim().replace(/\s+/g, ' ')
+}

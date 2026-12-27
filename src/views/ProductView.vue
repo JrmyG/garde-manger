@@ -1,22 +1,22 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
+import AisleField from '../components/AisleField.vue'
 import LotDialog from '../components/LotDialog.vue'
 import QuantityField from '../components/QuantityField.vue'
 import StockBadges from '../components/StockBadges.vue'
 import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
-import type { ProductDetails } from '../data/repository'
+import type { AisleChoice } from '../data/repository'
 import { suggestAisle } from '../domain/aisles'
 import { formatDay } from '../domain/dates'
 import { UserError } from '../domain/errors'
-import { convertQuantity, formatQuantity, parseQuantity, toInput, unitLabels } from '../domain/quantity'
+import { compatibleUnits, convertQuantity, formatQuantity, parseQuantity, toInput, unitLabels } from '../domain/quantity'
 import { consume, expiryBadge, sortLots, totalQuantity } from '../domain/stock'
 import { units, type Unit } from '../domain/types'
 import { goBack, paths } from '../router'
 
 const props = defineProps<{ id: string | null }>()
 
-const NEW_AISLE = 'new'
 const { products, aisles, today, saveProduct, changeLots, deleteProduct } = useStore()
 const { error, busy, run } = useAction()
 const { error: stockError, busy: stockBusy, run: runStock } = useAction()
@@ -28,8 +28,7 @@ const lotDialog = useTemplateRef('lotDialog')
 const form = reactive({
   name: product.value?.name ?? '',
   unit: product.value?.unit ?? ('piece' as Unit),
-  aisleId: product.value?.aisleId ?? '',
-  newAisle: '',
+  aisle: (product.value?.aisleId ? { id: product.value.aisleId } : null) as AisleChoice,
   lowThreshold: toInput(product.value?.lowThreshold ?? 0),
   quantity: '1',
   expiresOn: '',
@@ -40,9 +39,15 @@ const aisleChosen = ref(props.id !== null)
 watch(
   () => form.name,
   (name) => {
-    if (!aisleChosen.value) form.aisleId = suggestAisle(name, aisles.value) ?? ''
+    if (aisleChosen.value) return
+    const id = suggestAisle(name, aisles.value)
+    form.aisle = id === null ? null : { id }
   },
 )
+function chooseAisle(aisle: AisleChoice) {
+  aisleChosen.value = true
+  form.aisle = aisle
+}
 
 // Fiche existante : le seuil suit l'unité, comme les lots à l'enregistrement.
 // À la création, on ne touche pas au nombre : il vient d'être tapé pour la nouvelle unité.
@@ -61,11 +66,6 @@ function readQuantity(input: string, label: string): number {
   return value
 }
 
-function readAisle(): ProductDetails['aisle'] {
-  if (form.aisleId === NEW_AISLE) return { newName: form.newAisle }
-  return form.aisleId === '' ? null : { id: form.aisleId }
-}
-
 async function save() {
   const stock = product.value && product.value.lots.length > 0 ? product.value : null
   if (stock && convertQuantity(1, stock.unit, form.unit) === null) {
@@ -78,7 +78,7 @@ async function save() {
     const details = {
       name: form.name,
       unit: form.unit,
-      aisle: readAisle(),
+      aisle: form.aisle,
       lowThreshold: readQuantity(form.lowThreshold, 'Seuil'),
     }
     const quantity = props.id === null ? readQuantity(form.quantity, 'Quantité') : 0
@@ -150,7 +150,7 @@ async function takeSome() {
           v-model:quantity="consumed"
           v-model:unit="consumedUnit"
           label="Consommer"
-          :product-unit="product.unit"
+          :units="compatibleUnits(product.unit)"
         />
         <button class="button" :disabled="stockBusy">Retirer</button>
       </form>
@@ -182,18 +182,7 @@ async function takeSome() {
           <input v-model="form.expiresOn" type="date" />
         </label>
       </template>
-      <label class="field">
-        Rayon
-        <select v-model="form.aisleId" @change="aisleChosen = true">
-          <option value="">Sans rayon</option>
-          <option v-for="aisle in aisles" :key="aisle.id" :value="aisle.id">{{ aisle.name }}</option>
-          <option :value="NEW_AISLE">Nouveau rayon…</option>
-        </select>
-      </label>
-      <label v-if="form.aisleId === NEW_AISLE" class="field">
-        Nom du nouveau rayon
-        <input v-model="form.newAisle" autocomplete="off" autocapitalize="sentences" required />
-      </label>
+      <AisleField :model-value="form.aisle" @update:model-value="chooseAisle" />
       <label class="field">
         Presque épuisé à partir de ({{ unitLabels[form.unit] }})
         <input v-model="form.lowThreshold" inputmode="decimal" autocomplete="off" required aria-describedby="threshold-help" />
