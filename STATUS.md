@@ -1,5 +1,5 @@
 Objectif: gérer mes courses et mon garde-manger depuis mon téléphone, même hors ligne
-État: en cours, étape 2 sur 8 (app installable et hors ligne) prête à tester, pas encore en ligne
+État: en cours, étape 2 sur 9 (app installable et hors ligne) prête à tester, pas encore en ligne
 Prochaine étape: tester sur Android, puis créer le dépôt GitHub et mettre en ligne
 Décisions:
 - 2026-12-27 : PWA Vue + TypeScript sans serveur, car un seul utilisateur et hébergement gratuit sur GitHub Pages
@@ -10,3 +10,5 @@ Décisions:
 - 2026-12-27 : la liste de l'app sert en magasin, car elle seule peut remplir le garde-manger
 - 2026-12-27 : ni vue-router, ni Pinia, ni Workbox, car le besoin est petit et le code reste relisible
 - 2026-12-27 : écran « Faire le point » ajouté, pour rattraper les consommations oubliées
+- 2026-12-27 : photos et tickets analysés dans la conversation Claude, puis réponse collée dans l'app, sans clé API
+- 2026-12-27 : recettes, « J'ai cuisiné » et total estimé ajoutés à la v1 ; cartes de fidélité hors de cette app
