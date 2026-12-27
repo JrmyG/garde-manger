@@ -1,6 +1,6 @@
 Objectif: gérer mes courses et mon garde-manger depuis mon téléphone, même hors ligne
-État: en cours, étape 1 sur 8 (socle et navigation) prête à tester sur Android
-Prochaine étape: tester l'étape 1 sur le téléphone, puis fusionner feat/app-shell dans develop
+État: en cours, étape 1 sur 8 (socle et navigation) testée sur Android
+Prochaine étape: valider les parcours utilisateur, puis étape 2 (app installable, hors ligne, mise en ligne)
 Décisions:
 - 2026-12-27 : PWA Vue + TypeScript sans serveur, car un seul utilisateur et hébergement gratuit sur GitHub Pages
 - 2026-12-27 : suggestion plutôt qu'ajout automatique aux courses, pour garder la main sur la liste
