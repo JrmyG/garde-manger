@@ -2,11 +2,13 @@
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import { useAppUpdate } from './composables/useAppUpdate'
 import { useStore } from './composables/useStore'
-import { paths, useRoute, type Tab } from './router'
+import { paths, useRoute, type Route, type Tab } from './router'
 import PantryView from './views/PantryView.vue'
 import ProductView from './views/ProductView.vue'
+import PutAwayView from './views/PutAwayView.vue'
 import SettingsView from './views/SettingsView.vue'
 import ShoppingView from './views/ShoppingView.vue'
+import StocktakeView from './views/StocktakeView.vue'
 
 // Record<Tab, ...> : ajouter un onglet sans son libellé devient une erreur de compilation.
 const tabs: Record<Tab, { label: string; icon: string }> = {
@@ -20,8 +22,16 @@ const { status, start } = useStore()
 const { updateReady, applyUpdate } = useAppUpdate()
 const screen = useTemplateRef('screen')
 
-// Une fiche produit garde l'onglet Garde-manger allumé.
-const activeTab = computed<Tab>(() => (route.value.name === 'product' ? 'pantry' : route.value.name))
+// Onglet allumé pour chaque écran.
+const tabOf: Record<Route['name'], Tab> = {
+  shopping: 'shopping',
+  putAway: 'shopping',
+  pantry: 'pantry',
+  product: 'pantry',
+  stocktake: 'pantry',
+  settings: 'settings',
+}
+const activeTab = computed(() => tabOf[route.value.name])
 
 watch(activeTab, (tab) => (document.title = tabs[tab].label), { immediate: true })
 watch(route, async () => {
@@ -43,9 +53,11 @@ start()
     </div>
     <template v-else>
       <ShoppingView v-if="route.name === 'shopping'" />
+      <PutAwayView v-else-if="route.name === 'putAway'" />
       <PantryView v-else-if="route.name === 'pantry'" />
       <!-- key : une autre fiche repart d'un formulaire neuf -->
       <ProductView v-else-if="route.name === 'product'" :id="route.id" :key="route.id ?? ''" />
+      <StocktakeView v-else-if="route.name === 'stocktake'" />
       <SettingsView v-else />
     </template>
   </main>

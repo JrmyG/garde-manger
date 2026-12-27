@@ -5,7 +5,7 @@ import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
 import { formatQuantity } from '../domain/quantity'
 import { consume, matchesSearch, sortProducts, totalQuantity } from '../domain/stock'
-import { productPath } from '../router'
+import { paths, productPath } from '../router'
 
 const { products, changeLots } = useStore()
 const { error, run } = useAction()
@@ -51,6 +51,7 @@ const takeOne = (id: string) => run(() => changeLots(id, (lots) => consume(lots,
   </template>
 
   <div class="actions">
+    <a v-if="products.length > 0" class="button secondary" :href="paths.stocktake">Faire le point</a>
     <a class="button" :href="productPath(null)">Ajouter un produit</a>
   </div>
 </template>

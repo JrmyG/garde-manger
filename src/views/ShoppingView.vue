@@ -4,7 +4,9 @@ import ShoppingItemDialog from '../components/ShoppingItemDialog.vue'
 import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
 import { formatQuantity } from '../domain/quantity'
-import { estimateTotal, formatPrice, groupByAisle, suggestProducts, toLines } from '../domain/shopping'
+import { estimateTotal, formatPrice, groupByAisle, suggestProducts, suggestRestock, toLines } from '../domain/shopping'
+import { totalQuantity } from '../domain/stock'
+import { paths } from '../router'
 
 const { products, aisles, shoppingItems, addShoppingItem, setItemChecked, removeShoppingItems } = useStore()
 const { error, busy, run, fail } = useAction()
@@ -16,6 +18,7 @@ const itemDialog = useTemplateRef('itemDialog')
 const lines = computed(() => toLines(shoppingItems.value, products.value))
 const groups = computed(() => groupByAisle(lines.value, aisles.value))
 const suggestions = computed(() => suggestProducts(name.value, products.value, lines.value))
+const restock = computed(() => suggestRestock(products.value, lines.value))
 const checkedIds = computed(() => shoppingItems.value.filter((item) => item.checked).map(({ id }) => id))
 const estimate = computed(() => estimateTotal(shoppingItems.value))
 
@@ -24,6 +27,9 @@ async function add(value: string) {
   // Le clavier reste ouvert pour enchaîner les articles.
   nameInput.value?.focus()
 }
+
+// Pas de focus sur le champ ici : le clavier s'ouvrirait pour rien.
+const addKnown = (known: string) => run(() => addShoppingItem(known))
 
 // Sans passer par `run`, qui ignore un appui pendant une action : cocher deux articles
 // coup sur coup doit marcher.
@@ -76,9 +82,33 @@ function removeChecked() {
     </ul>
   </section>
 
-  <button v-if="checkedIds.length > 0" type="button" class="button secondary clear" :disabled="busy" @click="removeChecked">
-    Retirer les articles cochés ({{ checkedIds.length }})
-  </button>
+  <div v-if="checkedIds.length > 0" class="checked-actions">
+    <a class="button" :href="paths.putAway">Ranger ({{ checkedIds.length }})</a>
+    <button type="button" class="button secondary" :disabled="busy" @click="removeChecked">Retirer sans ranger</button>
+  </div>
+
+  <section v-if="restock.length > 0" class="aisle">
+    <h2>À racheter ?</h2>
+    <ul class="list">
+      <li v-for="product in restock" :key="product.id" class="row">
+        <span class="row-main">
+          <span class="row-title">{{ product.name }}</span>
+          <span class="row-details">
+            {{ product.lots.length === 0 ? 'Épuisé' : `Reste ${formatQuantity(totalQuantity(product.lots), product.unit)}` }}
+          </span>
+        </span>
+        <button
+          type="button"
+          class="button secondary"
+          :aria-label="`Ajouter aux courses : ${product.name}`"
+          :disabled="busy"
+          @click="addKnown(product.name)"
+        >
+          Ajouter
+        </button>
+      </li>
+    </ul>
+  </section>
 
   <div class="actions">
     <p v-if="lines.length > 0" class="estimate">

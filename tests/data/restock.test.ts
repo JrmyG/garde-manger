@@ -66,6 +66,16 @@ it('ne range rien si un seul article pose problème', async () => {
   expect(await items()).toHaveLength(2)
 })
 
+it('cumule deux articles qui visent le même produit après un renommage', async () => {
+  await saveProduct(db, null, milk)
+  await addShoppingItem(db, 'Lait')
+  await addShoppingItem(db, 'Lait entier')
+  await saveProduct(db, (await products())[0]!.id, { ...milk, name: 'Lait entier' })
+  await putAway(db, [purchase(await idOf(0), 1), purchase(await idOf(1), 2)])
+  expect(await products()).toHaveLength(1)
+  expect((await products())[0]?.lots.map(({ quantity }) => quantity).sort()).toEqual([1, 2])
+})
+
 it('fait le point sur plusieurs produits d’un coup, ou aucun', async () => {
   await saveProduct(db, null, milk, { quantity: 6, expiresOn: '2027-01-20' })
   await saveProduct(db, null, { ...milk, name: 'Jus' })

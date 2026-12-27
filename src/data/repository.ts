@@ -251,14 +251,15 @@ export async function putAway(db: Database, purchases: readonly PurchasedItem[])
   const lines = toLines(items, products)
 
   // Tout calculer d'abord : une erreur ici n'a encore rien écrit.
-  const changed: Product[] = []
+  // Deux articles peuvent viser le même produit (après un renommage) : on cumule leurs lots.
+  const changed = new Map<string, Product>()
   for (const { itemId, lot, lowThreshold } of purchases) {
     const line = lines.find(({ item }) => item.id === itemId)
     // Couvre aussi le double appui : au second, les articles ont déjà quitté la liste.
     if (!line) throw new UserError('La liste a changé. Reviens aux courses, puis recommence.')
     if (lot === null) continue
 
-    const product = findProduct(products, line.name) ?? {
+    const product = findProduct([...changed.values(), ...products], line.name) ?? {
       id: crypto.randomUUID(),
       name: line.name,
       unit: lot.unit,
@@ -269,10 +270,10 @@ export async function putAway(db: Database, purchases: readonly PurchasedItem[])
     const quantity = convertQuantity(lot.quantity, lot.unit, product.unit)
     if (!quantity) throw new UserError(`« ${line.name} » : cette quantité ne convient pas.`)
     const added = { id: crypto.randomUUID(), quantity, expiresOn: lot.expiresOn }
-    changed.push({ ...product, lots: putLot(product.lots, added) })
+    changed.set(product.id, { ...product, lots: putLot(product.lots, added) })
   }
 
-  for (const product of changed) productStore.put(product)
+  for (const product of changed.values()) productStore.put(product)
   for (const { itemId } of purchases) itemStore.delete(itemId)
   await tx.done
 }
