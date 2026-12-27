@@ -70,6 +70,23 @@ export function putLot(lots: readonly Lot[], lot: Lot): Lot[] {
   return sortLots([...lots.filter(({ id }) => id !== lot.id), lot])
 }
 
+/**
+ * Lots après avoir compté ce qu'il reste. En moins : on consomme. En plus : on corrige le lot
+ * s'il est seul, sinon on ajoute au lot sans date, car on ignore quelle date est concernée.
+ */
+export function setTotal(lots: readonly Lot[], total: number, newLotId: string): Lot[] {
+  const difference = roundQuantity(total - totalQuantity(lots))
+  if (difference === 0) return [...lots]
+  if (difference < 0) return consume(lots, -difference)
+  const target = lots.length === 1 ? lots[0] : lots.find(({ expiresOn }) => expiresOn === null)
+  return putLot(
+    lots,
+    target
+      ? { ...target, quantity: roundQuantity(target.quantity + difference) }
+      : { id: newLotId, quantity: difference, expiresOn: null },
+  )
+}
+
 /** Lots après un changement d'unité. Entre pièces et poids ou volume, les nombres restent tels quels. */
 export function convertLots(lots: readonly Lot[], from: Unit, to: Unit): Lot[] {
   return lots.map((lot) => {

@@ -1,4 +1,5 @@
 import { convertQuantity, roundQuantity } from './quantity'
+import { isLow } from './stock'
 import { normalizeName } from './text'
 import type { Aisle, Product, ShoppingItem, Unit } from './types'
 
@@ -22,17 +23,33 @@ export function findLine(lines: readonly ShoppingLine[], name: string): Shopping
   return lines.find((line) => normalizeName(line.name) === normalizeName(name))
 }
 
-export interface AisleGroup {
+/** Produit du garde-manger qui porte ce nom. Les noms y sont uniques. */
+export function findProduct(products: readonly Product[], name: string): Product | undefined {
+  return products.find((product) => normalizeName(product.name) === normalizeName(name))
+}
+
+/** « À racheter ? » : produits presque épuisés et absents des courses. Calculé, jamais stocké. */
+export function suggestRestock(products: readonly Product[], lines: readonly ShoppingLine[]): Product[] {
+  return products
+    .filter((product) => isLow(product) && !findLine(lines, product.name))
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+}
+
+export interface AisleGroup<T> {
   id: string | null
   name: string
-  lines: ShoppingLine[]
+  lines: T[]
 }
 
 /** Groupes non vides, dans l'ordre des rayons. « Sans rayon » vient en dernier. */
-export function groupByAisle(lines: readonly ShoppingLine[], aisles: readonly Aisle[]): AisleGroup[] {
+// Générique : accepte tout ce qui a un nom et un rayon, article de courses ou produit.
+export function groupByAisle<T extends { name: string; aisleId: string | null }>(
+  lines: readonly T[],
+  aisles: readonly Aisle[],
+): AisleGroup<T>[] {
   const known = new Set(aisles.map(({ id }) => id))
   const sorted = [...lines].sort((a, b) => a.name.localeCompare(b.name, 'fr'))
-  const groups: AisleGroup[] = aisles.map(({ id, name }) => ({
+  const groups: AisleGroup<T>[] = aisles.map(({ id, name }) => ({
     id,
     name,
     lines: sorted.filter((line) => line.aisleId === id),
