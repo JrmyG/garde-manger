@@ -3,7 +3,7 @@ import { ref, useTemplateRef } from 'vue'
 import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
 import { UserError } from '../domain/errors'
-import { convertQuantity, parseQuantity, toInput } from '../domain/quantity'
+import { compatibleUnits, convertQuantity, parseQuantity, toInput } from '../domain/quantity'
 import { putLot, removeLot } from '../domain/stock'
 import type { Lot, Product } from '../domain/types'
 import QuantityField from './QuantityField.vue'
@@ -53,7 +53,7 @@ async function remove() {
   <dialog ref="dialog" aria-labelledby="lot-title">
     <form class="form" @submit.prevent="save">
       <h2 id="lot-title">{{ lotId ? 'Modifier le lot' : 'Ajouter un lot' }}</h2>
-      <QuantityField v-model:quantity="quantity" v-model:unit="unit" label="Quantité" :product-unit="product.unit" />
+      <QuantityField v-model:quantity="quantity" v-model:unit="unit" label="Quantité" :units="compatibleUnits(product.unit)" />
       <label class="field">
         Date de péremption (facultative)
         <input v-model="expiresOn" type="date" />

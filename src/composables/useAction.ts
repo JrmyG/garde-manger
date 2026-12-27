@@ -6,6 +6,11 @@ export function useAction() {
   const error = ref('')
   const busy = ref(false)
 
+  function fail(cause: unknown) {
+    if (!(cause instanceof UserError)) console.error(cause)
+    error.value = cause instanceof UserError ? cause.message : 'L’enregistrement a échoué. Réessaie.'
+  }
+
   /** Renvoie true si l'action a réussi. */
   async function run(action: () => Promise<void>): Promise<boolean> {
     if (busy.value) return false // double appui
@@ -15,13 +20,12 @@ export function useAction() {
       await action()
       return true
     } catch (cause) {
-      if (!(cause instanceof UserError)) console.error(cause)
-      error.value = cause instanceof UserError ? cause.message : 'L’enregistrement a échoué. Réessaie.'
+      fail(cause)
       return false
     } finally {
       busy.value = false
     }
   }
 
-  return { error, busy, run }
+  return { error, busy, run, fail }
 }

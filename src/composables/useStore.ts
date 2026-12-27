@@ -2,11 +2,12 @@ import { ref, shallowRef } from 'vue'
 import { openDatabase, type Database } from '../data/db'
 import * as repository from '../data/repository'
 import { toDay } from '../domain/dates'
-import type { Aisle, Lot, Product } from '../domain/types'
+import type { Aisle, Product, ShoppingItem } from '../domain/types'
 
 // État partagé par tous les écrans : créé une seule fois, au chargement de ce module.
 // shallowRef et non ref : Vue garderait sinon des objets « proxy », qu'IndexedDB refuse.
 const products = shallowRef<Product[]>([])
+const shoppingItems = shallowRef<ShoppingItem[]>([])
 const aisles = shallowRef<Aisle[]>([])
 const today = ref(toDay(new Date()))
 const status = ref<'loading' | 'ready' | 'failed' | 'outdated'>('loading')
@@ -16,6 +17,7 @@ let db: Database
 async function refresh() {
   const data = await repository.loadAll(db)
   products.value = data.products
+  shoppingItems.value = data.shoppingItems
   aisles.value = data.aisles
   today.value = toDay(new Date())
 }
@@ -45,26 +47,30 @@ async function start() {
   })
 }
 
-// Chaque action écrit en base puis relit : l'écran montre toujours ce qui est enregistré.
-async function saveProduct(
-  id: string | null,
-  details: repository.ProductDetails,
-  firstLot?: Omit<Lot, 'id'> | null,
-) {
-  await repository.saveProduct(db, id, details, firstLot)
-  await refresh()
+/**
+ * Chaque action écrit en base puis relit : l'écran montre toujours ce qui est enregistré.
+ * `Args` reprend les paramètres de la fonction d'origine, sans la base : TypeScript vérifie
+ * donc les appels comme si on l'appelait directement.
+ */
+function action<Args extends unknown[]>(write: (db: Database, ...args: Args) => Promise<void>) {
+  return async (...args: Args): Promise<void> => {
+    await write(db, ...args)
+    await refresh()
+  }
 }
 
-async function changeLots(productId: string, change: (lots: Lot[]) => Lot[]) {
-  await repository.changeLots(db, productId, change)
-  await refresh()
-}
-
-async function deleteProduct(productId: string) {
-  await repository.deleteProduct(db, productId)
-  await refresh()
+const actions = {
+  saveProduct: action(repository.saveProduct),
+  changeLots: action(repository.changeLots),
+  deleteProduct: action(repository.deleteProduct),
+  addShoppingItem: action(repository.addShoppingItem),
+  saveShoppingItem: action(repository.saveShoppingItem),
+  setItemChecked: action(repository.setItemChecked),
+  removeShoppingItems: action(repository.removeShoppingItems),
+  renameAisle: action(repository.renameAisle),
+  deleteAisle: action(repository.deleteAisle),
 }
 
 export function useStore() {
-  return { products, aisles, today, status, start, saveProduct, changeLots, deleteProduct }
+  return { products, shoppingItems, aisles, today, status, start, ...actions }
 }
