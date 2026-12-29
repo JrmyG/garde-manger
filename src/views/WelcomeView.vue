@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
 import AvoidField from '../components/AvoidField.vue'
+import GoalsField from '../components/GoalsField.vue'
 import HouseholdField from '../components/HouseholdField.vue'
 import ShoppingDayField from '../components/ShoppingDayField.vue'
 import { useAction } from '../composables/useAction'
@@ -15,11 +16,12 @@ const { saveProfile } = useStore()
 const { error, busy, run } = useAction()
 const display = useDisplay()
 
-const titles = ['Pour combien de personnes cuisines-tu ?', 'Des aliments à éviter ?', 'Quel jour fais-tu tes courses ?']
+const titles = ['Pour combien de personnes cuisines-tu ?', 'Des aliments à éviter ?', 'As-tu des objectifs pour tes repas ?', 'Quel jour fais-tu tes courses ?']
 
 // Ce qui est coché à l'écran. shallowRef : IndexedDB refuse les objets réactifs de Vue.
 const household = shallowRef<Household>({ adults: 1, children: 0 })
 const avoid = shallowRef<Avoid | null>(null)
+const goals = shallowRef<string[] | null>(null)
 const shoppingDay = ref<Profile['shoppingDay']>(null)
 // Ce qui a été répondu : passer une question la laisse à null.
 let answers: Profile = emptyProfile
@@ -65,6 +67,17 @@ async function next(answer: Partial<Profile>) {
         {{ nothingChosen ? 'Rien à éviter' : 'Continuer' }}
       </button>
       <button type="button" class="link-button" @click="next({ avoid: null })">Répondre plus tard</button>
+    </div>
+  </template>
+
+  <template v-else-if="step === 3">
+    <GoalsField v-model="goals" />
+    <p class="help">Choisis-en autant que tu veux. Ton IA s’en servira pour proposer des repas, sans remplacer un avis médical.</p>
+    <div class="actions">
+      <button type="button" class="button" @click="next({ goals: goals ?? [] })">
+        {{ goals?.length ? 'Continuer' : 'Pas d’objectif particulier' }}
+      </button>
+      <button type="button" class="link-button" @click="next({ goals: null })">Passer</button>
     </div>
   </template>
 

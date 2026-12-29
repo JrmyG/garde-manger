@@ -85,6 +85,8 @@ export interface Profile {
   household: Household | null
   /** Deux listes vides : l'utilisateur a répondu qu'il n'évite rien. */
   avoid: Avoid | null
+  /** Liste vide : pas d'objectif particulier. */
+  goals: string[] | null
   /** 0 = dimanche … 6 = samedi, comme Date.getDay(). */
   shoppingDay: number | 'varies' | null
   /** Texte libre pour l'IA : goûts, budget, temps de cuisine, objectifs. */

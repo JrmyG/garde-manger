@@ -25,7 +25,7 @@ const PRODUCT_PREFIX = `${paths.pantry}/produit/`
 const NEW_PRODUCT = 'nouveau'
 
 /** Questions du premier lancement. Une adresse par question : Retour revient à la précédente. */
-export const WELCOME_STEPS = 3
+export const WELCOME_STEPS = 4
 const WELCOME_PREFIX = '#/bienvenue/'
 
 export function welcomePath(step: number): string {

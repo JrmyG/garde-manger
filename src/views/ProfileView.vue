@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue'
 import AvoidField from '../components/AvoidField.vue'
+import GoalsField from '../components/GoalsField.vue'
 import HouseholdField from '../components/HouseholdField.vue'
 import ShoppingDayField from '../components/ShoppingDayField.vue'
 import { useAction } from '../composables/useAction'
@@ -14,6 +15,7 @@ const { error, busy, run } = useAction()
 const initial = profile.value ?? emptyProfile
 const household = shallowRef(initial.household)
 const avoid = shallowRef(initial.avoid)
+const goals = shallowRef(initial.goals)
 const shoppingDay = ref(initial.shoppingDay)
 const preferences = ref(initial.preferences)
 
@@ -22,6 +24,7 @@ async function save() {
     saveProfile({
       household: household.value,
       avoid: avoid.value,
+      goals: goals.value,
       shoppingDay: shoppingDay.value,
       preferences: preferences.value,
     }),
@@ -46,6 +49,11 @@ async function save() {
       <AvoidField v-model="avoid" with-none />
       <p v-if="!avoid" class="help">Pas encore indiqué : ton IA te posera la question.</p>
     </section>
+    <section class="card" aria-labelledby="goals-title">
+      <h2 id="goals-title">Mes objectifs</h2>
+      <GoalsField v-model="goals" with-none />
+      <p class="help">Ils orientent les idées de repas, sans remplacer un avis médical.</p>
+    </section>
     <section class="card" aria-labelledby="day-title">
       <h2 id="day-title">Jour des courses</h2>
       <ShoppingDayField v-model="shoppingDay" />
@@ -53,7 +61,7 @@ async function save() {
     <section class="card" aria-labelledby="preferences-title">
       <h2 id="preferences-title">Autres précisions</h2>
       <label class="field">
-        Goûts, budget, temps de cuisine, objectifs…
+        Goûts, budget, temps de cuisine…
         <textarea v-model="preferences" rows="3" maxlength="500" placeholder="Exemple : 60 € par semaine, 30 minutes le soir"></textarea>
       </label>
     </section>

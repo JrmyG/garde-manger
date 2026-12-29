@@ -14,7 +14,7 @@ En cas de conflit : **C** décide de la simplicité des écrans, **B** du conten
 ## Principes
 - Une seule app, sans mode « débutant » : l'essentiel est visible, le reste derrière « Plus de détails ».
 - Tout fonctionne sans IA. Avec une IA, la consigne est la même pour toutes : aucune marque écrite en dur.
-- L'accueil pose trois questions, toutes passables : nombre de personnes, aliments à éviter, jour des courses (ou « ça dépend »).
+- L'accueil pose quatre questions, toutes passables : nombre de personnes, aliments à éviter, objectifs, jour des courses (ou « ça dépend »).
 - Un onglet répond à une question : Aujourd'hui (que faire maintenant ?), Courses (qu'est-ce que j'achète ?), Repas (qu'est-ce que je cuisine ?), Placard (qu'est-ce qu'il me reste ?). Les réglages passent derrière une icône.
 - Sans IA : carnet de recettes fourni, écrit pour l'app, et recettes saisies à la main.
 

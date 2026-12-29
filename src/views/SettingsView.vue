@@ -4,7 +4,7 @@ import AisleDialog from '../components/AisleDialog.vue'
 import DisplaySection from '../components/DisplaySection.vue'
 import BackupSection from '../components/BackupSection.vue'
 import { useStore } from '../composables/useStore'
-import { describeAvoid, describeHousehold, describeShoppingDay, emptyProfile } from '../domain/profile'
+import { describeAvoid, describeGoals, describeHousehold, describeShoppingDay, emptyProfile } from '../domain/profile'
 import { paths } from '../router'
 import { version } from '../../package.json'
 
@@ -21,6 +21,7 @@ const aisleDialog = useTemplateRef('aisleDialog')
     <ul class="notes">
       <li>Je cuisine pour : {{ describeHousehold(me.household) }}</li>
       <li>À éviter : {{ describeAvoid(me.avoid) }}</li>
+      <li>Mes objectifs : {{ describeGoals(me.goals) }}</li>
       <li>Jour des courses : {{ describeShoppingDay(me.shoppingDay) }}</li>
     </ul>
     <a class="button secondary" :href="paths.profile">Modifier mon profil</a>

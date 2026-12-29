@@ -258,6 +258,8 @@ function readProfile(value: unknown): Profile {
   return {
     household: profile.household === null ? null : readHousehold(profile.household, where),
     avoid: profile.avoid === null ? null : readAvoid(profile.avoid, where),
+    // Absent des toutes premières sauvegardes de version 3.
+    goals: profile.goals == null ? null : readTexts(profile.goals, where),
     shoppingDay,
     preferences,
   }
@@ -274,9 +276,9 @@ function readHousehold(value: unknown, where: string) {
 function readAvoid(value: unknown, where: string) {
   const avoid = readRecord(value, where)
   // Une allergie illisible refuse tout le fichier : mieux vaut un échec visible qu'un oubli.
-  if (!Array.isArray(avoid.allergies) || !Array.isArray(avoid.diets)) damaged(where)
-  return {
-    allergies: avoid.allergies.map((name) => readText(name, where)),
-    diets: avoid.diets.map((name) => readText(name, where)),
-  }
+  return { allergies: readTexts(avoid.allergies, where), diets: readTexts(avoid.diets, where) }
+}
+
+function readTexts(value: unknown, where: string): string[] {
+  return Array.isArray(value) ? value.map((text) => readText(text, where)) : damaged(where)
 }

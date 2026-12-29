@@ -5,7 +5,7 @@ import { openDatabase } from '../../src/data/db'
 import { loadAll, replaceAll, saveProfile } from '../../src/data/repository'
 import type { Profile } from '../../src/domain/types'
 
-const profile: Profile = { household: null, avoid: { allergies: ['Lait'], diets: [] }, shoppingDay: 'varies', preferences: ' rapide ' }
+const profile: Profile = { household: null, avoid: { allergies: ['Lait'], diets: [] }, goals: null, shoppingDay: 'varies', preferences: ' rapide ' }
 
 it('migre une base de version 2 sans rien perdre', async () => {
   const name = `test-${crypto.randomUUID()}`
@@ -24,6 +24,13 @@ it('migre une base de version 2 sans rien perdre', async () => {
   expect(await loadAll(db)).toEqual({ products: [], shoppingItems: [], aisles: [], recipes: [recipe], meals: [meal], profile: null })
   await saveProfile(db, profile)
   expect((await loadAll(db)).profile).toEqual({ ...profile, preferences: 'rapide' })
+})
+
+it('complète un profil enregistré avant la question des objectifs', async () => {
+  const db = await openDatabase(`test-${crypto.randomUUID()}`)
+  const { goals: _goals, ...old } = profile
+  await db.put('profile', old as Profile, 'me')
+  expect((await loadAll(db)).profile).toEqual({ ...old, goals: null })
 })
 
 it('garde les allergies du téléphone si la sauvegarde n’a pas de profil', async () => {
