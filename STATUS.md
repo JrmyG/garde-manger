@@ -1,6 +1,6 @@
 Objectif: gérer mes courses et mon garde-manger depuis mon téléphone, même hors ligne
-État: en cours, 0.7.0 en ligne ; étape 8 sur 9 (repas et recettes) codée, à tester sur Android
-Prochaine étape: tester l'étape 8 sur Android, puis adapter la tâche Claude du jeudi au format « semaine »
+État: en cours, 0.7.0 en ligne ; étape 8 sur 10 (repas et recettes) dans `develop` en premier jet, test Android à confirmer
+Prochaine étape: recueillir les retours de Jérémy sur toute l'app pour cadrer l'étape 9 (retouches)
 Décisions:
 - 2026-12-27 : PWA Vue + TypeScript sans serveur, car un seul utilisateur et hébergement gratuit sur GitHub Pages
 - 2026-12-27 : suggestion plutôt qu'ajout automatique aux courses, pour garder la main sur la liste
