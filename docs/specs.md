@@ -3,9 +3,10 @@
 Utilisateurs visés et principes d'interface : `docs/personas.md`.
 
 ## Profil et accueil
-- Au premier lancement, trois questions qu'on peut toutes passer : nombre de personnes, aliments à éviter, jour des courses.
+- Au premier lancement, quatre questions qu'on peut toutes passer : nombre de personnes, aliments à éviter, objectifs, jour des courses.
 - « Pas répondu » n'est jamais confondu avec « rien à éviter » : sans réponse, la consigne demande à l'IA de poser la question.
-- Le profil se modifie dans Réglages, avec un texte libre : goûts, budget, temps de cuisine, objectifs.
+- Le profil se modifie dans Réglages, avec un texte libre : goûts, budget, temps de cuisine.
+- Objectifs : plusieurs choix possibles (santé et forme, quotidien) ou texte libre. Ils ne vont que dans la consigne « repas ». Les allergies passent avant, un objectif de santé ne devient pas un régime strict et ne réduit pas les portions des enfants.
 - Période proposée : sept jours à partir des prochaines courses, aujourd'hui compris. Sans jour fixe, à partir de demain.
 - Les aliments à éviter vont dans les consignes « repas » et « liste de courses » seulement, pas avec les photos ni le ticket.
 - L'app ne contrôle pas les allergies : elle le rappelle dans l'aperçu des recettes.

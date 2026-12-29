@@ -6,6 +6,7 @@ import type { Profile } from '../../src/domain/types'
 const profile: Profile = {
   household: { adults: 2, children: 1 },
   avoid: { allergies: ['Gluten'], diets: ['Sans porc'] },
+  goals: ['Perdre du poids', 'Cuisiner vite'],
   shoppingDay: 6,
   preferences: '60 €\npar semaine',
 }
@@ -47,6 +48,17 @@ describe('consigne', () => {
     const none = prompt('week', { ...profile, avoid: { allergies: [], diets: [] } })
     expect(none).toContain('ni allergie ni régime')
     expect(none).not.toContain('demande-moi si')
+  })
+
+  it('encadre les objectifs de santé, et protège les enfants', () => {
+    const text = prompt('week', profile)
+    expect(text).toContain('Mes objectifs : Perdre du poids, Cuisiner vite.')
+    expect(text).toContain('ni régime strict')
+    expect(text).toContain('portions des enfants')
+    expect(prompt('week', { ...profile, household: { adults: 1, children: 0 } })).not.toContain('enfants')
+    expect(prompt('week', { ...profile, goals: ['Cuisiner vite'] })).not.toContain('ni régime strict')
+    for (const goals of [null, []]) expect(prompt('week', { ...profile, goals })).not.toContain('objectif')
+    expect(prompt('shopping', profile)).not.toContain('objectifs')
   })
 
   it('ne donne les allergies que si elles servent', () => {

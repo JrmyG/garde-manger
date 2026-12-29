@@ -30,7 +30,7 @@ const labels: Record<ImportType, { choice: string; send: string; save: string }>
   stock: { choice: 'Photos de placards ou de frigo', send: 'joins tes photos', save: 'Mettre à jour le garde-manger' },
   shopping: { choice: 'Liste de courses', send: 'joins une photo ou écris ce qu’il te faut', save: 'Ajouter aux courses' },
   receipt: { choice: 'Ticket de caisse', send: 'joins la photo du ticket', save: 'Ranger les achats' },
-  week: { choice: 'Repas de la semaine', send: 'valide le planning avec lui', save: 'Enregistrer la semaine' },
+  week: { choice: 'Repas de la semaine', send: 'valide le planning avec elle', save: 'Enregistrer la semaine' },
 }
 
 const prompt = computed(() =>
@@ -157,7 +157,7 @@ async function save() {
       <p v-if="copyError" class="error" role="alert">{{ copyError }}</p>
       <p class="help">Dans ton IA (ChatGPT, Claude, Gemini…), colle la consigne, {{ labels[state.type].send }}, envoie, puis copie sa réponse.</p>
       <p v-if="state.type === 'week' || state.type === 'shopping'" class="help">
-        La consigne contient ton <a :href="paths.profile">profil</a>, avec tes aliments à éviter.
+        La consigne contient ton <a :href="paths.profile">profil</a>{{ state.type === 'week' ? ', avec tes objectifs et tes aliments à éviter' : ', avec tes aliments à éviter' }}.
       </p>
       <details>
         <summary>Voir la consigne</summary>

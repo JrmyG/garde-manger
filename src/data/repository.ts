@@ -3,6 +3,7 @@ import type { AppData } from '../domain/backup'
 import type { ImportedWeek, ImportType } from '../domain/aiImport'
 import { UserError } from '../domain/errors'
 import { mealId } from '../domain/meals'
+import { emptyProfile } from '../domain/profile'
 import { convertQuantity } from '../domain/quantity'
 import { findLine, findProduct, linkItem, scalePrice, toLines } from '../domain/shopping'
 import { consume, convertLots, putLot, setTotal, totalQuantity } from '../domain/stock'
@@ -43,7 +44,7 @@ const PROFILE_KEY = 'me'
 
 export async function loadAll(db: Database): Promise<AppData> {
   const tx = db.transaction(['products', 'shoppingItems', 'aisles', 'recipes', 'meals', 'profile'])
-  const [products, shoppingItems, aisles, recipes, meals, profile = null] = await Promise.all([
+  const [products, shoppingItems, aisles, recipes, meals, stored] = await Promise.all([
     tx.objectStore('products').getAll(),
     tx.objectStore('shoppingItems').getAll(),
     tx.objectStore('aisles').getAll(),
@@ -51,6 +52,8 @@ export async function loadAll(db: Database): Promise<AppData> {
     tx.objectStore('meals').getAll(),
     tx.objectStore('profile').get(PROFILE_KEY),
   ])
+  // Un profil enregistré avant l'ajout d'une question n'a pas sa réponse : elle vaut « pas répondu ».
+  const profile = stored ? { ...emptyProfile, ...stored } : null
   return { products, shoppingItems, aisles: aisles.sort((a, b) => a.position - b.position), recipes, meals, profile }
 }
 

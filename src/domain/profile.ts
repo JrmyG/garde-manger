@@ -37,6 +37,25 @@ export const diets: readonly Choice[] = [
   { label: 'Peu salé', emoji: '🧂' },
 ]
 
+export const healthGoals: readonly Choice[] = [
+  { label: 'Manger équilibré', emoji: '🥗' },
+  { label: 'Perdre du poids', emoji: '🍃' },
+  { label: 'Prendre du muscle', emoji: '💪' },
+  { label: 'Plus de protéines', emoji: '🍗' },
+  { label: 'Plus de légumes et de fibres', emoji: '🥕' },
+  { label: 'Repas adaptés au sport', emoji: '🏃' },
+  { label: 'Reprendre des forces', emoji: '🔋' },
+]
+export const dailyGoals: readonly Choice[] = [
+  { label: 'Plaire à toute la famille', emoji: '🏡' },
+  { label: 'Varier les repas', emoji: '🌍' },
+  { label: 'Cuisiner vite', emoji: '⏱️' },
+  { label: 'Cuisiner à l’avance', emoji: '🍱' },
+  { label: 'Dépenser moins', emoji: '💶' },
+  { label: 'Moins gaspiller', emoji: '♻️' },
+  { label: 'Moins de viande', emoji: '🌿' },
+]
+
 /** Dans l'ordre d'affichage. `value` suit Date.getDay(). */
 export const weekdays: readonly { value: number; label: string }[] = [
   { value: 1, label: 'Lundi' },
@@ -48,7 +67,7 @@ export const weekdays: readonly { value: number; label: string }[] = [
   { value: 0, label: 'Dimanche' },
 ]
 
-export const emptyProfile: Profile = { household: null, avoid: null, shoppingDay: null, preferences: '' }
+export const emptyProfile: Profile = { household: null, avoid: null, goals: null, shoppingDay: null, preferences: '' }
 
 const NOT_ANSWERED = 'pas encore indiqué'
 
@@ -72,6 +91,11 @@ export function describeHousehold(household: Household | null): string {
 export function describeAvoid(avoid: Avoid | null): string {
   if (!avoid) return NOT_ANSWERED
   return avoidsNothing(avoid) ? 'rien' : [...avoid.allergies, ...avoid.diets].join(', ')
+}
+
+export function describeGoals(goals: readonly string[] | null): string {
+  if (!goals) return NOT_ANSWERED
+  return goals.length === 0 ? 'aucun en particulier' : goals.join(', ')
 }
 
 export function describeShoppingDay(day: Profile['shoppingDay']): string {
@@ -100,7 +124,18 @@ export function avoidRules(avoid: Avoid | null): string[] {
   return rules
 }
 
-export function weekRules({ household, avoid, shoppingDay, preferences }: Profile, today: string): string[] {
+/** Garde-fous : un objectif de santé ne doit ni devenir un régime strict, ni s'appliquer aux enfants. */
+function goalRules(goals: readonly string[] | null, household: Household | null): string[] {
+  if (!goals || goals.length === 0) return []
+  const rules = [`Mes objectifs : ${goals.join(', ')}. Mes allergies et mon régime passent toujours avant. Si deux objectifs se gênent, demande-moi lequel compte le plus.`]
+  if (goals.some((goal) => healthGoals.some(({ label }) => label === goal))) {
+    rules.push('Reste sur des repas équilibrés et des portions normales : ni repas sauté, ni régime strict.')
+    if (household && household.children > 0) rules.push('Les objectifs de santé concernent les adultes : ne réduis pas les portions des enfants.')
+  }
+  return rules
+}
+
+export function weekRules({ household, avoid, goals, shoppingDay, preferences }: Profile, today: string): string[] {
   const { from, to } = nextWeek(today, shoppingDay)
   const day = (value: string) => `${formatWeekday(value)} (${value})`
   return [
@@ -109,6 +144,7 @@ export function weekRules({ household, avoid, shoppingDay, preferences }: Profil
       ? `Je cuisine pour ${describeHousehold(household)}. Adapte les quantités.`
       : 'Demande-moi pour combien de personnes je cuisine.',
     ...avoidRules(avoid),
+    ...goalRules(goals, household),
     ...(preferences ? [`Mes préférences : ${preferences.replace(/\s+/g, ' ')}`] : []),
   ]
 }

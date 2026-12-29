@@ -18,7 +18,7 @@ const data: AppData = {
   meals: [
     { id: '2027-01-06-dinner', day: '2027-01-06', moment: 'dinner', title: 'Crêpes', recipeId: 'r1', note: null, cooked: true },
   ],
-  profile: { household: { adults: 2, children: 1 }, avoid: { allergies: ['Gluten'], diets: [] }, shoppingDay: 5, preferences: '60 €' },
+  profile: { household: { adults: 2, children: 1 }, avoid: { allergies: ['Gluten'], diets: [] }, goals: ['Cuisiner vite'], shoppingDay: 5, preferences: '60 €' },
 }
 /** Sauvegarde valable, modifiée ensuite par le test. */
 function altered(change: (content: any) => void): string {
@@ -69,6 +69,7 @@ describe('refuse', () => {
     ['des repas absents', (c) => delete c.meals],
     ['un profil absent', (c) => delete c.profile],
     ['une allergie illisible', (c) => (c.profile.avoid.allergies = [3])],
+    ['un objectif illisible', (c) => (c.profile.goals = ['', 2])],
     ['un nombre de personnes faux', (c) => (c.profile.household.adults = 1.5)],
     ['un jour de courses inconnu', (c) => (c.profile.shoppingDay = 7)],
     ['une case ni cochée ni décochée', (c) => (c.shoppingItems[1].checked = 'oui')],
@@ -93,6 +94,10 @@ it('lit une sauvegarde de version 2, faite avant le profil', () => {
     delete content.profile
   })
   expect(parseBackup(old)).toEqual({ ...data, exportedAt: now.toISOString(), profile: null })
+})
+
+it('lit un profil enregistré avant la question des objectifs', () => {
+  expect(parseBackup(altered((content) => delete content.profile.goals)).profile?.goals).toBeNull()
 })
 
 it('garde la différence entre « pas répondu » et « rien à éviter »', () => {
