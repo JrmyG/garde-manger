@@ -254,7 +254,8 @@ h2 {
 
 /* 16 px au minimum : en dessous, certains navigateurs zooment à la saisie */
 input,
-select {
+select,
+textarea {
   width: 100%;
   min-width: 0;
   min-height: var(--touch-target);
@@ -265,6 +266,11 @@ select {
   background: var(--surface);
   border: 1px solid var(--input-border);
   border-radius: 0.5rem;
+}
+
+textarea {
+  padding: 0.5rem 0.75rem;
+  resize: vertical;
 }
 
 .search {
@@ -350,15 +356,54 @@ input[type='checkbox'] {
   text-decoration: line-through;
 }
 
-.checked-actions {
+.button-pair {
   flex: none;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.spaced {
   margin-bottom: 1.25rem;
 }
 
-.checked-actions .button {
+.import-link {
+  flex: none;
+  margin-bottom: 1rem;
+}
+
+.import-row {
+  border-bottom: 1px solid var(--border);
+}
+
+.import-row .row {
+  border-bottom: 0;
+}
+
+.import-fields {
+  padding: 0.25rem 0 1rem;
+}
+
+.notes {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+summary {
+  min-height: var(--touch-target);
+  align-content: center;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.prompt {
+  margin: 0;
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.button-pair .button {
   flex: 1 0 auto;
 }
 

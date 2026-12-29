@@ -1,4 +1,4 @@
-import { daysBetween, toDay } from './dates'
+import { daysBetween, isDay, toDay } from './dates'
 import { UserError } from './errors'
 import { units, type Aisle, type Lot, type Product, type ShoppingItem } from './types'
 
@@ -127,10 +127,7 @@ function readAisleId(value: unknown, known: Set<string>): string | null {
 function readDay(value: unknown, where: string): string | null {
   if (value === null) return null
   const day = readText(value, where)
-  const time = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(day) : NaN
-  // « 2027-02-30 » a la bonne forme mais n'existe pas : on compare après relecture.
-  if (Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== day) damaged(where)
-  return day
+  return isDay(day) ? day : damaged(where)
 }
 
 function readAisle(value: unknown): Aisle {

@@ -20,7 +20,9 @@
 - L'app fournit une consigne à envoyer à Claude ; sa réponse, en JSON, se colle dans l'app.
 - Quatre usages : photos des placards (surtout au départ), liste de courses, ticket de caisse, repas de la semaine.
 - Un aperçu à corriger précède toujours l'enregistrement. Une quantité inconnue doit être complétée ou l'article retiré.
-- Un ticket range les achats dans le garde-manger avec les prix payés. L'utilisateur ajoute les dates, absentes du ticket.
+- Photos : la quantité vue remplace celle du stock ; un produit inconnu est créé.
+- Liste de courses : l'article rejoint la liste, ou met à jour celui qui y est déjà.
+- Ticket : les achats s'ajoutent au stock et quittent la liste. L'aperçu compare le total du ticket à la somme des lignes. L'utilisateur ajoute les dates, absentes du ticket. Les prix payés ne sont pas encore conservés.
 
 ## Lien entre les deux
 - Un produit presque épuisé est suggéré pour les courses, jamais ajouté automatiquement.

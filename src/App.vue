@@ -4,6 +4,7 @@ import { useAppUpdate } from './composables/useAppUpdate'
 import { useBackup } from './composables/useBackup'
 import { useStore } from './composables/useStore'
 import { paths, useRoute, type Route, type Tab } from './router'
+import ImportView from './views/ImportView.vue'
 import PantryView from './views/PantryView.vue'
 import ProductView from './views/ProductView.vue'
 import PutAwayView from './views/PutAwayView.vue'
@@ -28,6 +29,7 @@ const screen = useTemplateRef('screen')
 const tabOf: Record<Route['name'], Tab> = {
   shopping: 'shopping',
   putAway: 'shopping',
+  import: 'shopping',
   pantry: 'pantry',
   product: 'pantry',
   stocktake: 'pantry',
@@ -56,6 +58,7 @@ start()
     <template v-else>
       <ShoppingView v-if="route.name === 'shopping'" />
       <PutAwayView v-else-if="route.name === 'putAway'" />
+      <ImportView v-else-if="route.name === 'import'" />
       <PantryView v-else-if="route.name === 'pantry'" />
       <!-- key : une autre fiche repart d'un formulaire neuf -->
       <ProductView v-else-if="route.name === 'product'" :id="route.id" :key="route.id ?? ''" />

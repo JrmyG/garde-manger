@@ -4,7 +4,7 @@ export type Tab = 'shopping' | 'pantry' | 'settings'
 
 // `id: null` : création d'un produit.
 export type Route =
-  | { name: Tab | 'putAway' | 'stocktake' }
+  | { name: Tab | 'putAway' | 'stocktake' | 'import' }
   | { name: 'product'; id: string | null }
 
 // `satisfies` vérifie que chaque écran a son adresse, sans perdre les valeurs exactes.
@@ -14,7 +14,8 @@ export const paths = {
   settings: '#/reglages',
   putAway: '#/courses/ranger',
   stocktake: '#/garde-manger/point',
-} satisfies Record<Tab | 'putAway' | 'stocktake', string>
+  import: '#/importer',
+} satisfies Record<Tab | 'putAway' | 'stocktake' | 'import', string>
 
 const PRODUCT_PREFIX = `${paths.pantry}/produit/`
 const NEW_PRODUCT = 'nouveau'
@@ -34,6 +35,7 @@ export function parseRoute(hash: string): Route {
   if (path === paths.settings) return { name: 'settings' }
   if (path === paths.putAway) return { name: 'putAway' }
   if (path === paths.stocktake) return { name: 'stocktake' }
+  if (path === paths.import) return { name: 'import' }
   return { name: 'shopping' }
 }
 
