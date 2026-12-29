@@ -25,6 +25,18 @@ const dayFormat = new Intl.DateTimeFormat('fr-FR', {
   timeZone: 'UTC',
 })
 
+const weekdayFormat = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+})
+
+/** « samedi 2 janvier » */
+export function formatWeekday(day: string): string {
+  return weekdayFormat.format(new Date(day))
+}
+
 export function formatDay(day: string): string {
   return dayFormat.format(new Date(day))
 }

@@ -12,6 +12,12 @@ const data: AppData = {
     { id: 'i1', kind: 'linked', productId: 'p1', quantity: 6, checked: true, price: 5.4 },
     { id: 'i2', kind: 'free', name: 'Piles', unit: 'piece', aisleId: null, quantity: null, checked: false, price: null },
   ],
+  recipes: [
+    { id: 'r1', name: 'Crêpes', servings: 4, ingredients: [{ name: 'Lait', quantity: 50, unit: 'cl' }, { name: 'Sel', quantity: null, unit: 'piece' }], steps: ['Mélanger.'] },
+  ],
+  meals: [
+    { id: '2027-01-06-dinner', day: '2027-01-06', moment: 'dinner', title: 'Crêpes', recipeId: 'r1', note: null, cooked: true },
+  ],
 }
 /** Sauvegarde valable, modifiée ensuite par le test. */
 function altered(change: (content: any) => void): string {
@@ -38,7 +44,7 @@ describe('refuse', () => {
   })
 
   it('une version future', () => {
-    expect(() => parseBackup(altered((content) => (content.formatVersion = 2)))).toThrow('plus récente')
+    expect(() => parseBackup(altered((content) => (content.formatVersion = 3)))).toThrow('plus récente')
   })
 
   it.each<[string, (content: any) => void]>([
@@ -55,10 +61,29 @@ describe('refuse', () => {
     ['deux produits de même identifiant', (c) => (c.products[1].id = 'p1')],
     ['un article lié à un produit absent', (c) => (c.shoppingItems[0].productId = 'x')],
     ['un type d’article inconnu', (c) => (c.shoppingItems[1].kind = 'autre')],
+    ['une recette sans portions', (c) => (c.recipes[0].servings = 0)],
+    ['un ingrédient sans unité', (c) => delete c.recipes[0].ingredients[0].unit],
+    ['un repas sans jour', (c) => (c.meals[0].day = null)],
+    ['deux repas au même moment', (c) => c.meals.push({ ...c.meals[0] })],
+    ['des repas absents', (c) => delete c.meals],
     ['une case ni cochée ni décochée', (c) => (c.shoppingItems[1].checked = 'oui')],
   ])('%s', (_label, change) => {
     expect(() => parseBackup(altered(change))).toThrow('abîmée')
   })
+})
+
+it('lit une sauvegarde de version 1, faite avant les recettes', () => {
+  const old = altered((content) => {
+    content.formatVersion = 1
+    delete content.recipes
+    delete content.meals
+  })
+  expect(parseBackup(old)).toEqual({ ...data, exportedAt: now.toISOString(), recipes: [], meals: [] })
+})
+
+it('garde un repas dont la recette a disparu', () => {
+  const backup = parseBackup(altered((content) => (content.recipes = [])))
+  expect(backup.meals[0]).toMatchObject({ title: 'Crêpes', recipeId: null })
 })
 
 it('accepte un rayon disparu et ignore les champs inconnus', () => {

@@ -1,12 +1,14 @@
 import { suggestAisle } from './aisles'
-import { isDay } from './dates'
+import { formatDay, isDay } from './dates'
 import { UserError } from './errors'
-import { compatibleUnits, parseQuantity, roundQuantity, unitLabels } from './quantity'
+import { mealId } from './meals'
+import { compatibleUnits, formatQuantity, parseQuantity, roundQuantity, unitLabels } from './quantity'
 import { findProduct, type ShoppingLine } from './shopping'
+import { nextExpiry, totalQuantity } from './stock'
 import { cleanName, normalizeName } from './text'
-import { units, type Aisle, type Product, type Unit } from './types'
+import { units, type Aisle, type Moment, type Product, type Recipe, type Unit } from './types'
 
-export const importTypes = ['stock', 'shopping', 'receipt'] as const
+export const importTypes = ['stock', 'shopping', 'receipt', 'week'] as const
 export type ImportType = (typeof importTypes)[number]
 
 /** Produit lu dans la réponse de Claude. null : Claude ne sait pas, ou la valeur est inutilisable. */
@@ -21,6 +23,20 @@ export interface ImportedItem {
   expiresOn: string | null
 }
 
+export interface ImportedMeal {
+  day: string
+  moment: Moment
+  title: string
+  /** Nom de la recette à cuisiner, ou null. */
+  recipe: string | null
+  note: string | null
+}
+
+export interface ImportedWeek {
+  recipes: Omit<Recipe, 'id'>[]
+  meals: ImportedMeal[]
+}
+
 export interface ClaudeReply {
   type: ImportType
   items: ImportedItem[]
@@ -28,6 +44,8 @@ export interface ClaudeReply {
   unread: string[]
   /** Total imprimé sur le ticket, pour repérer un oubli. */
   total: number | null
+  /** Seulement pour le type « week ». */
+  week: ImportedWeek | null
 }
 
 interface PromptContext {
@@ -41,6 +59,7 @@ const tasks: Record<ImportType, string> = {
   shopping:
     'Fais ma liste de courses à partir de notre conversation, ou de ce que je joins (photo, texte, recette).',
   receipt: 'Voici mon ticket de caisse. Liste les produits achetés.',
+  week: 'Prépare mes repas de la semaine avec leurs recettes, et la liste de ce qu’il me manque. Si un planning est déjà validé dans notre conversation, reprends-le fidèlement. Sinon, demande-moi mes contraintes, propose un planning et attends mon accord.',
 }
 
 const typeRules: Record<ImportType, string[]> = {
@@ -65,6 +84,16 @@ const typeRules: Record<ImportType, string[]> = {
     'Ignore les sacs, consignes, moyens de paiement et informations de fidélité.',
     '"unread" : recopie les lignes que tu ne comprends pas.',
   ],
+  week: [
+    '"items" : seulement ce que je dois acheter. "price" : ton estimation pour la ligne entière en euros, ou null.',
+    '"labelQuantity" et "expiresOn" : toujours null.',
+    '"meals" : un élément par repas. "day" au format AAAA-MM-JJ, "moment" vaut "midi" ou "soir".',
+    '"recipe" : le nom exact d’une recette de "recipes", seulement le jour où je la cuisine. Pour des restes ou un repas dehors, mets null.',
+    '"note" : ce que je dois faire (réchauffer, sortir du congélateur la veille…), ou null.',
+    '"recipes" : quantités pour le nombre de portions de "servings". Donne le poids ou le volume réellement utilisé.',
+    'Dans les ingrédients, "quantity" vaut null pour ce qui ne se mesure pas, comme le sel.',
+    'Utilise d’abord ce qui périme le plus tôt dans mon stock.',
+  ],
 }
 
 /** Consigne complète : elle suffit à elle seule dans une nouvelle conversation. */
@@ -77,6 +106,17 @@ export function buildPrompt(type: ImportType, { aisles, products, lines }: Promp
     ],
     unread: [],
     total: null,
+    ...(type === 'week' && {
+      meals: [{ day: '2027-01-02', moment: 'soir', title: 'Gratin de pâtes', recipe: 'Gratin de pâtes', note: null }],
+      recipes: [
+        {
+          name: 'Gratin de pâtes',
+          servings: 2,
+          ingredients: [{ name: 'Pâtes', quantity: 200, unit: 'g' }],
+          steps: ['Cuire les pâtes.', 'Gratiner 15 minutes.'],
+        },
+      ],
+    }),
   }
   const known = new Map(products.map(({ name, unit }) => [normalizeName(name), `${name} (${unit})`]))
   for (const { name, unit } of lines) known.set(normalizeName(name), `${name} (${unit})`)
@@ -90,9 +130,21 @@ export function buildPrompt(type: ImportType, { aisles, products, lines }: Promp
   if (known.size > 0) {
     rules.push(`Si un produit est déjà dans cette liste, reprends son nom exact et son unité : ${[...known.values()].join(', ')}.`)
   }
+  if (type === 'week') {
+    const stock = products
+      .filter(({ lots }) => lots.length > 0)
+      .map((product) => {
+        const expiry = nextExpiry(product)
+        const amount = `${product.name} : ${formatQuantity(totalQuantity(product.lots), product.unit)}`
+        return expiry === null ? amount : `${amount} (périme le ${formatDay(expiry)})`
+      })
+    rules.push(`Mon stock : ${stock.length > 0 ? stock.join(', ') : 'vide, demande-moi ce que j’ai'}.`)
+  }
   return [
     tasks[type],
-    'Réponds uniquement avec un bloc de code JSON complet, sans commentaire, de cette forme :',
+    type === 'week'
+      ? 'Quand tout est validé, réponds uniquement avec un bloc de code JSON complet, sans commentaire, de cette forme :'
+      : 'Réponds uniquement avec un bloc de code JSON complet, sans commentaire, de cette forme :',
     JSON.stringify(example),
     'Règles :',
     ...rules.map((rule) => `- ${rule}`),
@@ -117,10 +169,67 @@ export function parseReply(text: string, aisles: readonly Aisle[]): ClaudeReply 
     throw new UserError('Cette réponse ne suit pas la consigne. Recopie la consigne dans Claude, puis recommence.')
   }
   const items = reply.items.flatMap((value) => readItem(value, aisles) ?? [])
-  if (items.length === 0) throw new UserError('Claude n’a reconnu aucun produit.')
-
   const unread = Array.isArray(reply.unread) ? reply.unread.filter((note) => typeof note === 'string') : []
-  return { type, items, unread, total: readPrice(reply.total) }
+  const week = type === 'week' ? readWeek(reply, unread) : null
+  // Une semaine peut n'avoir rien à acheter, mais pas être vide.
+  if (week ? week.meals.length + week.recipes.length === 0 : items.length === 0) {
+    throw new UserError(week ? 'Claude n’a donné ni repas ni recette.' : 'Claude n’a reconnu aucun produit.')
+  }
+  return { type, items, unread, total: readPrice(reply.total), week }
+}
+
+/** Ce qui est illisible rejoint `unread`, pour que rien ne disparaisse en silence. */
+function readWeek(reply: Record<string, unknown>, unread: string[]): ImportedWeek {
+  const list = (value: unknown) => (Array.isArray(value) ? value : [])
+  const recipes = list(reply.recipes).flatMap((value) => {
+    const recipe = readRecipe(value)
+    if (!recipe) unread.push('Une recette illisible')
+    return recipe ?? []
+  })
+  // Une Map par créneau : si Claude donne deux repas pour le même soir, le dernier gagne.
+  const meals = new Map<string, ImportedMeal>()
+  for (const value of list(reply.meals)) {
+    const meal = readMeal(value)
+    if (meal) meals.set(mealId(meal.day, meal.moment), meal)
+    else unread.push('Un repas illisible')
+  }
+  return { recipes, meals: [...meals.values()] }
+}
+
+function readRecipe(value: unknown): Omit<Recipe, 'id'> | null {
+  if (typeof value !== 'object' || value === null) return null
+  const { name, servings, ingredients, steps } = value as Record<string, unknown>
+  if (typeof name !== 'string' || name.trim() === '' || !Array.isArray(ingredients)) return null
+  return {
+    name: cleanName(name),
+    servings: readQuantity(servings) ?? 1,
+    ingredients: ingredients.flatMap((ingredient) => {
+      const item = readItem(ingredient, [])
+      if (!item) return []
+      // Sans unité connue, le nombre ne veut rien dire.
+      return { name: item.name, quantity: item.unit === null ? null : item.quantity, unit: item.unit ?? 'piece' }
+    }),
+    steps: readTexts(steps),
+  }
+}
+
+function readMeal(value: unknown): ImportedMeal | null {
+  if (typeof value !== 'object' || value === null) return null
+  const { day, moment, title, recipe, note } = value as Record<string, unknown>
+  if (typeof day !== 'string' || !isDay(day) || typeof title !== 'string' || title.trim() === '') return null
+  if (moment !== 'midi' && moment !== 'soir') return null
+  return {
+    day,
+    moment: moment === 'midi' ? 'lunch' : 'dinner',
+    title: cleanName(title),
+    recipe: readTexts([recipe])[0] ?? null,
+    note: readTexts([note])[0] ?? null,
+  }
+}
+
+function readTexts(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((text) => (typeof text === 'string' && text.trim() !== '' ? text.trim() : []))
 }
 
 function readItem(value: unknown, aisles: readonly Aisle[]): ImportedItem | null {

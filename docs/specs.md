@@ -14,7 +14,9 @@
 
 ## Repas
 - Afficher le planning et les recettes de la semaine importés depuis Claude, même hors ligne.
-- « J'ai cuisiné » propose de retirer les ingrédients du stock, après vérification.
+- « J'ai cuisiné » propose de retirer les ingrédients du stock, après vérification, puis marque le repas comme cuisiné.
+- Un seul repas par créneau (jour + midi ou soir) : en importer un autre le remplace. Une recette du même nom est mise à jour.
+- Les recettes importées restent dans « Mes recettes » jusqu'à leur suppression. Un repas garde son titre si sa recette est supprimée.
 
 ## Import depuis Claude
 - L'app fournit une consigne à envoyer à Claude ; sa réponse, en JSON, se colle dans l'app.
@@ -22,6 +24,7 @@
 - Un aperçu à corriger précède toujours l'enregistrement. Une quantité inconnue doit être complétée ou l'article retiré.
 - Photos : la quantité vue remplace celle du stock ; un produit inconnu est créé.
 - Liste de courses : l'article rejoint la liste, ou met à jour celui qui y est déjà.
+- Semaine : repas, recettes et articles à acheter dans un seul bloc.
 - Ticket : les achats s'ajoutent au stock et quittent la liste. L'aperçu compare le total du ticket à la somme des lignes. L'utilisateur ajoute les dates, absentes du ticket. Les prix payés ne sont pas encore conservés.
 
 ## Lien entre les deux

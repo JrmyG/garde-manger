@@ -2,13 +2,15 @@ import { ref, shallowRef } from 'vue'
 import { openDatabase, type Database } from '../data/db'
 import * as repository from '../data/repository'
 import { toDay } from '../domain/dates'
-import type { Aisle, Product, ShoppingItem } from '../domain/types'
+import type { Aisle, Meal, Product, Recipe, ShoppingItem } from '../domain/types'
 
 // État partagé par tous les écrans : créé une seule fois, au chargement de ce module.
 // shallowRef et non ref : Vue garderait sinon des objets « proxy », qu'IndexedDB refuse.
 const products = shallowRef<Product[]>([])
 const shoppingItems = shallowRef<ShoppingItem[]>([])
 const aisles = shallowRef<Aisle[]>([])
+const recipes = shallowRef<Recipe[]>([])
+const meals = shallowRef<Meal[]>([])
 const today = ref(toDay(new Date()))
 const status = ref<'loading' | 'ready' | 'failed' | 'outdated'>('loading')
 
@@ -19,6 +21,8 @@ async function refresh() {
   products.value = data.products
   shoppingItems.value = data.shoppingItems
   aisles.value = data.aisles
+  recipes.value = data.recipes
+  meals.value = data.meals
   today.value = toDay(new Date())
 }
 
@@ -70,11 +74,13 @@ const actions = {
   putAway: action(repository.putAway),
   saveStocktake: action(repository.saveStocktake),
   importEntries: action(repository.importEntries),
+  cook: action(repository.cook),
+  deleteRecipe: action(repository.deleteRecipe),
   replaceAll: action(repository.replaceAll),
   renameAisle: action(repository.renameAisle),
   deleteAisle: action(repository.deleteAisle),
 }
 
 export function useStore() {
-  return { products, shoppingItems, aisles, today, status, start, ...actions }
+  return { products, shoppingItems, aisles, recipes, meals, today, status, start, ...actions }
 }
