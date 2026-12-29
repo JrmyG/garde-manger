@@ -195,7 +195,7 @@ Une branche `feat/...` par étape, fusionnée dans `develop` après ton test, av
 | 6 | Sauvegarde : partage vers Drive, téléchargement, import, rappel | Sauvegarder sur Drive, effacer les données, importer |
 | 7 | Importer depuis Claude : placards, courses, ticket. Tâche du jeudi adaptée, après accord sur le texte | Photo d'un placard et d'un ticket, puis un jeudi complet |
 | 8 | Repas : planning, recettes, « J'ai cuisiné ». Première migration de la base (version 2) | Cuisiner une recette et voir le stock baisser |
-| 9 | Retouches : retours de Jérémy sur toute l'app | À définir avec les retours |
+| 9 | Refonte du parcours selon `docs/personas.md`, après accord sur les maquettes : a) profil, accueil, consigne pour toutes les IA ; b) navigation et « Aujourd'hui » ; c) recettes sans IA ; d) écrans simplifiés | Premier lancement sans aide, puis essai par une personne proche du persona C |
 | 10 | Finitions : accessibilité, messages d'erreur, README | Une vraie semaine de courses, puis v1 |
 
 **Pas de vraies données avant l'étape 6** : sans export, un incident les perdrait.
