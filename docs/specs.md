@@ -15,13 +15,22 @@ Utilisateurs visés et principes d'interface : `docs/personas.md`.
 ## Affichage
 - Taille du texte (normal, grand, très grand), contraste renforcé, emojis affichés ou masqués. Réglages propres au téléphone, absents de la sauvegarde.
 - « Texte plus grand » est proposé dès la première question.
+- Emoji d'un produit : d'après son nom, sinon celui de son rayon, sinon aucun.
 - Un emoji ou une couleur accompagne toujours un mot ou une coche, et les lecteurs d'écran ignorent les emojis.
 
-## Garde-manger
+## Aujourd'hui (écran d'accueil)
+- Une seule action en vert plein : les courses le jour des courses si la liste n'est pas vide, sinon la recette du repas à venir.
+- Avant 15 h, le repas du midi d'abord ; ensuite, celui du soir. Ce que demande un repas de demain s'affiche dès la veille.
+- « À manger vite » : date dans les 3 jours. Un produit périmé est à part, sous « Date dépassée ».
+- Courses : nombre d'articles, produits à racheter, « Ranger » quand tout est coché.
+- Rien dans l'app : trois façons de commencer (liste, placard, repas).
+
+## Placard (le garde-manger)
+- Nom affiché : « Placard ». Le code et les adresses gardent `pantry` et `garde-manger`.
 - Ajout manuel d'un produit : nom, unité, rayon facultatif, seuil « presque épuisé ».
 - Un produit contient des lots : une quantité et une date de péremption facultative (un jour, sans heure).
 - Modifier les lots, consommer, modifier ou supprimer un produit.
-- « Faire le point » : parcourir tous les produits et corriger les quantités d'un coup, avant la sauvegarde du jeudi.
+- « Faire le point » : parcourir tous les produits et corriger les quantités d'un coup, avant une sauvegarde ou les courses.
 - Suivre surtout ce qui périme et ce qui se rachète souvent, pas chaque épice.
 
 ## Courses

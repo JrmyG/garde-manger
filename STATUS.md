@@ -1,6 +1,6 @@
 Objectif: gérer mes courses et mon garde-manger depuis mon téléphone, même hors ligne
-État: en cours, 0.7.0 en ligne ; étape 9a validée sur Android et fusionnée, question « objectifs » ajoutée à tester
-Prochaine étape: tester la question « objectifs » sur Android, puis coder la 9b (navigation et écran « Aujourd'hui »)
+État: en cours, 0.7.0 en ligne ; étape 9b (écran « Aujourd'hui », onglets, emojis) codée en 0.10.0, à tester sur Android
+Prochaine étape: tester la 9b sur Android, puis coder la 9c (recettes sans IA)
 Décisions:
 - 2026-12-27 : PWA Vue + TypeScript sans serveur, car un seul utilisateur et hébergement gratuit sur GitHub Pages
 - 2026-12-27 : suggestion plutôt qu'ajout automatique aux courses, pour garder la main sur la liste
