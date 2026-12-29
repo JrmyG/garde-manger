@@ -1,0 +1,40 @@
+export const units = ['piece', 'g', 'kg', 'ml', 'cl', 'l'] as const
+// Le type est déduit de la liste ci-dessus : une seule source à maintenir.
+export type Unit = (typeof units)[number]
+
+export interface Aisle {
+  id: string
+  name: string
+  position: number
+}
+
+export interface Lot {
+  id: string
+  quantity: number
+  /** Jour seul, au format AAAA-MM-JJ. */
+  expiresOn: string | null
+}
+
+export interface Product {
+  id: string
+  name: string
+  unit: Unit
+  aisleId: string | null
+  /** 0 : presque épuisé seulement quand il n'y en a plus. */
+  lowThreshold: number
+  /** Vide : produit épuisé. */
+  lots: Lot[]
+}
+
+interface ShoppingBase {
+  id: string
+  quantity: number | null
+  checked: boolean
+  /** Prix estimé de la ligne entière, en euros. */
+  price: number | null
+}
+
+// Union discriminée : TypeScript n'autorise `productId` qu'après avoir vérifié `kind`.
+export type ShoppingItem =
+  | (ShoppingBase & { kind: 'linked'; productId: string })
+  | (ShoppingBase & { kind: 'free'; name: string; unit: Unit; aisleId: string | null })

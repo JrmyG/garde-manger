@@ -9,7 +9,7 @@
 
 ## Courses
 - Liste à cocher, groupée par rayon, avec ajout manuel. C'est elle qui sert en magasin.
-- Un produit coché peut passer dans le garde-manger.
+- « Ranger » : chaque article coché passe dans le garde-manger avec sa quantité et sa date facultative, ou quitte seulement la liste. Un article inconnu crée son produit.
 - Prix facultatif par article et total estimé, recalculé à chaque changement. L'app indique combien d'articles n'ont pas de prix.
 
 ## Repas
@@ -20,7 +20,9 @@
 - L'app fournit une consigne à envoyer à Claude ; sa réponse, en JSON, se colle dans l'app.
 - Quatre usages : photos des placards (surtout au départ), liste de courses, ticket de caisse, repas de la semaine.
 - Un aperçu à corriger précède toujours l'enregistrement. Une quantité inconnue doit être complétée ou l'article retiré.
-- Un ticket range les achats dans le garde-manger avec les prix payés. L'utilisateur ajoute les dates, absentes du ticket.
+- Photos : la quantité vue remplace celle du stock ; un produit inconnu est créé.
+- Liste de courses : l'article rejoint la liste, ou met à jour celui qui y est déjà.
+- Ticket : les achats s'ajoutent au stock et quittent la liste. L'aperçu compare le total du ticket à la somme des lignes. L'utilisateur ajoute les dates, absentes du ticket. Les prix payés ne sont pas encore conservés.
 
 ## Lien entre les deux
 - Un produit presque épuisé est suggéré pour les courses, jamais ajouté automatiquement.
@@ -30,16 +32,19 @@
 - Export et import dès la version 1. L'export se partage vers Google Drive et peut être lu par Claude pour proposer des repas.
 
 ## Règles métier
-- Unités : pièce, g, kg, ml, L. Aucune conversion ; changer d'unité avertit s'il reste du stock.
+- Unités : pièce, g, kg, ml, cl, L. Conversion automatique entre g et kg, et entre ml, cl et L : à la saisie, dans les recettes et au changement d'unité d'un produit.
+- Aucune conversion entre pièces, poids et volumes ; un tel changement avertit s'il reste du stock.
 - Presque épuisé : somme des lots inférieure ou égale au seuil.
 - Suggestion : produit presque épuisé et absent des courses. Calculée, jamais stockée.
 - Consommer retire du lot qui périme en premier ; les lots sans date passent en dernier.
+- « Faire le point » : en moins, retire comme une consommation ; en plus, corrige le lot s'il est seul, sinon ajoute au lot sans date.
 - Un produit à zéro reste visible comme « épuisé ». Seul l'utilisateur le supprime.
 - Supprimer un produit rend libre son article de courses.
 - Les noms se comparent sans casse, accents ni espaces superflus. Pas de doublon dans le garde-manger ; dans les courses, l'article est lié au produit existant.
 - Quantités : virgule acceptée, valeurs négatives refusées, 3 décimales au plus.
 - Rayons en français, avec une liste de départ que l'utilisateur complète. L'app en propose un selon le nom du produit.
 - Supprimer un rayon laisse ses produits « Sans rayon ».
+- Rappel de sauvegarde au bout de 7 jours, ou dès 5 produits si rien n'a encore été sauvegardé.
 - L'import remplace toutes les données, après aperçu et confirmation. Un fichier invalide ne modifie rien.
 
 ## Hors périmètre de la version 1
