@@ -260,12 +260,14 @@ h2 {
 
 .inline-form {
   display: flex;
+  /* En texte agrandi, le bouton passe sous les champs au lieu de sortir de l'écran */
+  flex-wrap: wrap;
   align-items: end;
   gap: 0.75rem;
 }
 
 .inline-form .quantity-field {
-  flex: 1;
+  flex: 1 1 11rem;
 }
 
 .quantity-field {
