@@ -1,13 +1,13 @@
 import { suggestAisle } from '../domain/aisles'
 import type { AppData } from '../domain/backup'
-import type { ImportedWeek, ImportType } from '../domain/claudeImport'
+import type { ImportedWeek, ImportType } from '../domain/aiImport'
 import { UserError } from '../domain/errors'
 import { mealId } from '../domain/meals'
 import { convertQuantity } from '../domain/quantity'
 import { findLine, findProduct, linkItem, scalePrice, toLines } from '../domain/shopping'
 import { consume, convertLots, putLot, setTotal, totalQuantity } from '../domain/stock'
 import { cleanName, normalizeName } from '../domain/text'
-import type { Aisle, Lot, Meal, Product, Recipe, ShoppingItem, Unit } from '../domain/types'
+import type { Aisle, Lot, Meal, Product, Profile, Recipe, ShoppingItem, Unit } from '../domain/types'
 import type { Database } from './db'
 
 // Dans une transaction IndexedDB, n'attendre que la base : elle se ferme toute seule
@@ -39,16 +39,19 @@ export interface PurchasedItem {
   lowThreshold: number
 }
 
+const PROFILE_KEY = 'me'
+
 export async function loadAll(db: Database): Promise<AppData> {
-  const tx = db.transaction(['products', 'shoppingItems', 'aisles', 'recipes', 'meals'])
-  const [products, shoppingItems, aisles, recipes, meals] = await Promise.all([
+  const tx = db.transaction(['products', 'shoppingItems', 'aisles', 'recipes', 'meals', 'profile'])
+  const [products, shoppingItems, aisles, recipes, meals, profile = null] = await Promise.all([
     tx.objectStore('products').getAll(),
     tx.objectStore('shoppingItems').getAll(),
     tx.objectStore('aisles').getAll(),
     tx.objectStore('recipes').getAll(),
     tx.objectStore('meals').getAll(),
+    tx.objectStore('profile').get(PROFILE_KEY),
   ])
-  return { products, shoppingItems, aisles: aisles.sort((a, b) => a.position - b.position), recipes, meals }
+  return { products, shoppingItems, aisles: aisles.sort((a, b) => a.position - b.position), recipes, meals, profile }
 }
 
 /**
@@ -299,7 +302,7 @@ export async function saveStocktake(
   await tx.done
 }
 
-/** Ligne d'un import Claude, vérifiée par l'utilisateur. */
+/** Ligne d'un import de l'IA, vérifiée par l'utilisateur. */
 export interface ImportEntry {
   name: string
   /** Facultative pour les courses seulement. */
@@ -311,7 +314,7 @@ export interface ImportEntry {
 }
 
 /**
- * Enregistre un import Claude en une transaction.
+ * Enregistre un import de l'IA en une transaction.
  * - stock : la quantité vue remplace celle enregistrée, comme « Faire le point » ;
  * - receipt : l'achat s'ajoute au stock et quitte la liste de courses ;
  * - shopping : l'article rejoint la liste, ou met à jour celui qui y est déjà ;
@@ -481,9 +484,9 @@ function updateItem(item: ShoppingItem, unit: Unit, quantity: number | null, pri
 /** Import : remplace toutes les données, déjà vérifiées par `parseBackup`, en une transaction. */
 export async function replaceAll(
   db: Database,
-  { products, shoppingItems, aisles, recipes, meals }: AppData,
+  { products, shoppingItems, aisles, recipes, meals, profile }: AppData,
 ): Promise<void> {
-  const tx = db.transaction(['products', 'shoppingItems', 'aisles', 'recipes', 'meals'], 'readwrite')
+  const tx = db.transaction(['products', 'shoppingItems', 'aisles', 'recipes', 'meals', 'profile'], 'readwrite')
   const productStore = tx.objectStore('products')
   const itemStore = tx.objectStore('shoppingItems')
   const aisleStore = tx.objectStore('aisles')
@@ -495,7 +498,13 @@ export async function replaceAll(
   for (const aisle of aisles) aisleStore.put(aisle)
   for (const recipe of recipes) recipeStore.put(recipe)
   for (const meal of meals) mealStore.put(meal)
+  // Une ancienne sauvegarde n'a pas de profil : celui du téléphone reste, surtout ses allergies.
+  if (profile) tx.objectStore('profile').put(profile, PROFILE_KEY)
   await tx.done
+}
+
+export async function saveProfile(db: Database, profile: Profile): Promise<void> {
+  await db.put('profile', { ...profile, preferences: profile.preferences.trim() }, PROFILE_KEY)
 }
 
 export async function renameAisle(db: Database, id: string, rawName: string): Promise<void> {

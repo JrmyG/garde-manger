@@ -20,7 +20,7 @@ export interface ImportDraft {
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useStore } from '../composables/useStore'
-import { fillLevels, remaining, type ImportType } from '../domain/claudeImport'
+import { fillLevels, remaining, type ImportType } from '../domain/aiImport'
 import { formatDay } from '../domain/dates'
 import { compatibleUnits, formatQuantity, parseQuantity, toInput } from '../domain/quantity'
 import { findLine, findProduct, formatPrice, parsePrice, toLines } from '../domain/shopping'

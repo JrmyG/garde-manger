@@ -4,14 +4,15 @@ import { UserError } from './errors'
 import { mealId } from './meals'
 import { compatibleUnits, formatQuantity, parseQuantity, roundQuantity, unitLabels } from './quantity'
 import { findProduct, type ShoppingLine } from './shopping'
+import { avoidRules, avoidsNothing, emptyProfile, weekRules } from './profile'
 import { nextExpiry, totalQuantity } from './stock'
 import { cleanName, normalizeName } from './text'
-import { units, type Aisle, type Moment, type Product, type Recipe, type Unit } from './types'
+import { units, type Aisle, type Moment, type Product, type Profile, type Recipe, type Unit } from './types'
 
 export const importTypes = ['stock', 'shopping', 'receipt', 'week'] as const
 export type ImportType = (typeof importTypes)[number]
 
-/** Produit lu dans la réponse de Claude. null : Claude ne sait pas, ou la valeur est inutilisable. */
+/** Produit lu dans la réponse de l'IA. null : l'IA ne sait pas, ou la valeur est inutilisable. */
 export interface ImportedItem {
   name: string
   quantity: number | null
@@ -37,10 +38,10 @@ export interface ImportedWeek {
   meals: ImportedMeal[]
 }
 
-export interface ClaudeReply {
+export interface AiReply {
   type: ImportType
   items: ImportedItem[]
-  /** Ce que Claude a vu sans pouvoir le lire : un pense-bête, jamais enregistré. */
+  /** Ce que l'IA a vu sans pouvoir le lire : un pense-bête, jamais enregistré. */
   unread: string[]
   /** Total imprimé sur le ticket, pour repérer un oubli. */
   total: number | null
@@ -52,6 +53,8 @@ interface PromptContext {
   aisles: readonly Aisle[]
   products: readonly Product[]
   lines: readonly ShoppingLine[]
+  profile: Profile | null
+  today: string
 }
 
 const tasks: Record<ImportType, string> = {
@@ -97,7 +100,7 @@ const typeRules: Record<ImportType, string[]> = {
 }
 
 /** Consigne complète : elle suffit à elle seule dans une nouvelle conversation. */
-export function buildPrompt(type: ImportType, { aisles, products, lines }: PromptContext): string {
+export function buildPrompt(type: ImportType, { aisles, products, lines, profile, today }: PromptContext): string {
   const example = {
     app: 'garde-manger',
     type,
@@ -130,7 +133,10 @@ export function buildPrompt(type: ImportType, { aisles, products, lines }: Promp
   if (known.size > 0) {
     rules.push(`Si un produit est déjà dans cette liste, reprends son nom exact et son unité : ${[...known.values()].join(', ')}.`)
   }
+  // Les photos et le ticket n'ont pas besoin du profil : on ne donne pas ses allergies pour rien.
+  if (type === 'shopping' && profile?.avoid && !avoidsNothing(profile.avoid)) rules.push(...avoidRules(profile.avoid))
   if (type === 'week') {
+    rules.push(...weekRules(profile ?? emptyProfile, today))
     const stock = products
       .filter(({ lots }) => lots.length > 0)
       .map((product) => {
@@ -155,25 +161,25 @@ export function buildPrompt(type: ImportType, { aisles, products, lines }: Promp
  * Lit la réponse collée. Contrairement à une sauvegarde, une valeur douteuse n'arrête rien :
  * elle devient null, et l'aperçu demande de la compléter.
  */
-export function parseReply(text: string, aisles: readonly Aisle[]): ClaudeReply {
+export function parseReply(text: string, aisles: readonly Aisle[]): AiReply {
   let content: unknown
   try {
-    // Claude ajoute parfois une phrase ou ```json autour du bloc.
+    // L'IA ajoute parfois une phrase ou ```json autour du bloc.
     content = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1))
   } catch {
-    throw new UserError('Réponse illisible ou incomplète. Copie tout le bloc JSON de Claude, puis recommence.')
+    throw new UserError('Réponse illisible ou incomplète. Copie tout le bloc JSON de ton IA, puis recommence.')
   }
   const reply = content as Record<string, unknown>
   const type = importTypes.find((known) => known === reply.type)
   if (!type || !Array.isArray(reply.items)) {
-    throw new UserError('Cette réponse ne suit pas la consigne. Recopie la consigne dans Claude, puis recommence.')
+    throw new UserError('Cette réponse ne suit pas la consigne. Recopie la consigne dans ton IA, puis recommence.')
   }
   const items = reply.items.flatMap((value) => readItem(value, aisles) ?? [])
   const unread = Array.isArray(reply.unread) ? reply.unread.filter((note) => typeof note === 'string') : []
   const week = type === 'week' ? readWeek(reply, unread) : null
   // Une semaine peut n'avoir rien à acheter, mais pas être vide.
   if (week ? week.meals.length + week.recipes.length === 0 : items.length === 0) {
-    throw new UserError(week ? 'Claude n’a donné ni repas ni recette.' : 'Claude n’a reconnu aucun produit.')
+    throw new UserError(week ? 'Ton IA n’a donné ni repas ni recette.' : 'Ton IA n’a reconnu aucun produit.')
   }
   return { type, items, unread, total: readPrice(reply.total), week }
 }
@@ -186,7 +192,7 @@ function readWeek(reply: Record<string, unknown>, unread: string[]): ImportedWee
     if (!recipe) unread.push('Une recette illisible')
     return recipe ?? []
   })
-  // Une Map par créneau : si Claude donne deux repas pour le même soir, le dernier gagne.
+  // Une Map par créneau : si l'IA donne deux repas pour le même soir, le dernier gagne.
   const meals = new Map<string, ImportedMeal>()
   for (const value of list(reply.meals)) {
     const meal = readMeal(value)

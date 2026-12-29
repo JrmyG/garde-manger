@@ -13,6 +13,16 @@ export function isDay(text: string): boolean {
   return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === text
 }
 
+/** 0 = dimanche … 6 = samedi. */
+export function weekdayOf(day: string): number {
+  return new Date(day).getUTCDay()
+}
+
+export function addDays(day: string, count: number): string {
+  // Ici toISOString() est juste : le jour a été lu en UTC.
+  return new Date(Date.parse(day) + count * DAY).toISOString().slice(0, 10)
+}
+
 // Une chaîne AAAA-MM-JJ est lue en UTC : pas de changement d'heure, tous les jours font 24 h.
 export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / DAY)

@@ -6,7 +6,7 @@ import { useStore } from '../composables/useStore'
 import { parseBackup, type AppData, type Backup } from '../domain/backup'
 import { formatDay, toDay } from '../domain/dates'
 
-const { products, shoppingItems, aisles, recipes, meals, replaceAll } = useStore()
+const { products, shoppingItems, aisles, recipes, meals, profile, replaceAll } = useStore()
 const { lastBackup, canShare, share, download, markSaved } = useBackup()
 const { error, busy, run } = useAction()
 
@@ -81,7 +81,8 @@ async function replace() {
       <h2 id="import-title">Remplacer tes données ?</h2>
       <p class="text"><strong>Sauvegarde du {{ dayOf(backup.exportedAt) }}</strong><br />{{ summary(backup) }}</p>
       <p class="text">
-        <strong>Seront effacés de ce téléphone</strong><br />{{ summary({ products, shoppingItems, aisles, recipes, meals }) }}
+        <strong>Seront effacés de ce téléphone</strong><br />{{ summary({ products, shoppingItems, aisles, recipes, meals, profile }) }}
+        <template v-if="backup.profile"><br />Ton profil sera aussi remplacé, avec tes aliments à éviter.</template>
       </p>
       <button type="button" class="button secondary" :disabled="busy" @click="save(download)">Télécharger d’abord mes données actuelles</button>
       <p v-if="error" class="error" role="alert">{{ error }}</p>

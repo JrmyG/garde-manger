@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPrompt, importTypes, parseReply, remaining, startingQuantity } from '../../src/domain/claudeImport'
+import { buildPrompt, importTypes, parseReply, remaining, startingQuantity } from '../../src/domain/aiImport'
 import type { Product } from '../../src/domain/types'
 
 const aisles = [{ id: 'fresh', name: 'Frais', position: 0 }, { id: 'grocery', name: 'Épicerie', position: 1 }]
@@ -9,14 +9,14 @@ const reply = (item: object, more: object = {}) =>
 const first = (item: object) => parseReply(reply(item), aisles).items[0]!
 
 it.each(importTypes)('la consigne « %s » porte son type, les rayons et les noms connus', (type) => {
-  const prompt = buildPrompt(type, { aisles, products: [milk], lines: [] })
+  const prompt = buildPrompt(type, { aisles, products: [milk], lines: [], profile: null, today: '2027-01-06' })
   expect(prompt).toContain(`"type":"${type}"`)
   expect(prompt).toContain('Frais, Épicerie')
   expect(prompt).toContain('Lait (l)')
 })
 
 it('l’exemple de la consigne est lui-même une réponse lisible', () => {
-  const example = buildPrompt('receipt', { aisles, products: [], lines: [] }).split('\n').find((line) => line.startsWith('{'))!
+  const example = buildPrompt('receipt', { aisles, products: [], lines: [], profile: null, today: '2027-01-06' }).split('\n').find((line) => line.startsWith('{'))!
   expect(parseReply(example, aisles)).toMatchObject({ type: 'receipt', items: [{ quantity: 1.5, unit: 'l', aisleId: 'fresh' }] })
 })
 

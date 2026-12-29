@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPrompt, parseReply } from '../../src/domain/claudeImport'
+import { buildPrompt, parseReply } from '../../src/domain/aiImport'
 import { formatWeekday } from '../../src/domain/dates'
 import { groupMeals, suggestUse } from '../../src/domain/meals'
 import type { Meal, Moment, Product } from '../../src/domain/types'
@@ -38,7 +38,7 @@ describe('suggestUse', () => {
 
 describe('semaine de Claude', () => {
   it('la consigne donne le stock, et son exemple est lisible', () => {
-    const prompt = buildPrompt('week', { aisles: [], products: [milk], lines: [] })
+    const prompt = buildPrompt('week', { aisles: [], products: [milk], lines: [], profile: null, today: '2027-01-06' })
     expect(prompt.replace(/\s/g, ' ')).toContain('Lait : 1 L (périme le 20 janv. 2027)')
     const reply = parseReply(prompt.split('\n').find((line) => line.startsWith('{'))!, [])
     expect(reply.week).toMatchObject({ meals: [{ moment: 'dinner', recipe: 'Gratin de pâtes' }], recipes: [{ servings: 2 }] })

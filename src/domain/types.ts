@@ -68,3 +68,25 @@ export interface Meal {
   note: string | null
   cooked: boolean
 }
+
+export interface Household {
+  adults: number
+  children: number
+}
+
+export interface Avoid {
+  allergies: string[]
+  /** Régime ou habitudes : végétarien, sans porc… */
+  diets: string[]
+}
+
+/** Dans tout le profil, null veut dire « pas répondu », jamais « non » ou « aucun ». */
+export interface Profile {
+  household: Household | null
+  /** Deux listes vides : l'utilisateur a répondu qu'il n'évite rien. */
+  avoid: Avoid | null
+  /** 0 = dimanche … 6 = samedi, comme Date.getDay(). */
+  shoppingDay: number | 'varies' | null
+  /** Texte libre pour l'IA : goûts, budget, temps de cuisine, objectifs. */
+  preferences: string
+}

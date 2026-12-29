@@ -3,7 +3,7 @@ import { openDB } from 'idb'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DB_VERSION, openDatabase, type Database } from '../../src/data/db'
 import { cook, deleteRecipe, importEntries, loadAll, replaceAll, saveProduct } from '../../src/data/repository'
-import type { ImportedWeek } from '../../src/domain/claudeImport'
+import type { ImportedWeek } from '../../src/domain/aiImport'
 
 let db: Database
 const recipe = { name: 'Crêpes', servings: 4, ingredients: [{ name: 'Lait', quantity: 50, unit: 'cl' as const }], steps: ['Mélanger.'] }
@@ -35,7 +35,7 @@ it('migre une base de version 1 sans rien perdre', async () => {
   const migrated = await openDatabase(name)
   expect(migrated.version).toBe(DB_VERSION)
   expect(await loadAll(migrated)).toEqual({
-    products: [milk], shoppingItems: [item], aisles: [{ id: 'a1', name: 'Mon rayon', position: 0 }], recipes: [], meals: [],
+    products: [milk], shoppingItems: [item], aisles: [{ id: 'a1', name: 'Mon rayon', position: 0 }], recipes: [], meals: [], profile: null,
   })
 })
 
