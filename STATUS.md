@@ -1,6 +1,6 @@
 Objectif: gérer mes courses et mon garde-manger depuis mon téléphone, même hors ligne
-État: en cours, étape 7 sur 9 : import depuis Claude codé (placards, courses, ticket), à tester sur Android
-Prochaine étape: tester l'étape 7 sur Android, puis adapter la tâche Claude du jeudi avec l'accord de Jérémy
+État: en cours, étape 7 sur 9 : import depuis Claude validé sur Android, tâche Claude hebdomadaire à adapter
+Prochaine étape: faire valider par Jérémy le nouveau texte de la tâche Claude, puis la modifier
 Décisions:
 - 2026-12-27 : PWA Vue + TypeScript sans serveur, car un seul utilisateur et hébergement gratuit sur GitHub Pages
 - 2026-12-27 : suggestion plutôt qu'ajout automatique aux courses, pour garder la main sur la liste
