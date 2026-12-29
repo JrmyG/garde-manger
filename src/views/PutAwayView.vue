@@ -84,7 +84,7 @@ async function save() {
   <p v-if="entries.length === 0" class="empty">Coche d’abord des articles dans tes courses.</p>
   <!-- novalidate : nos messages nomment l'article concerné, ceux du navigateur non -->
   <form v-else novalidate @submit.prevent="save">
-    <p class="help intro">Décoche ce qui ne va pas dans le garde-manger : l’article quittera seulement la liste.</p>
+    <p class="help intro">Décoche ce qui ne va pas dans ton placard : l’article quittera seulement la liste.</p>
     <section v-for="{ line, product, draft, units: choices } in entries" :key="line.item.id" class="card" :aria-label="line.name">
       <label class="toggle">
         <input v-model="draft.store" type="checkbox" />

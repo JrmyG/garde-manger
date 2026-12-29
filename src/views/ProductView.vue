@@ -110,7 +110,7 @@ async function takeSome() {
 </script>
 
 <template>
-  <a class="back" :href="paths.pantry" @click.prevent="goBack(paths.pantry)">‹ Garde-manger</a>
+  <a class="back" :href="paths.pantry" @click.prevent="goBack(paths.pantry)">‹ Placard</a>
 
   <p v-if="id !== null && !product" class="empty">Ce produit n’existe plus.</p>
   <template v-else>

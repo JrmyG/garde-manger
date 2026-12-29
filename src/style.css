@@ -47,6 +47,11 @@
   border-width: 2px;
 }
 
+/* inline-block : le soulignement d'un lien s'arrête au mot */
+.emoji {
+  display: inline-block;
+}
+
 :root[data-emojis='off'] .emoji {
   display: none;
 }
@@ -94,6 +99,48 @@ h1:focus {
 h2 {
   margin: 0;
   font-size: 1.125rem;
+}
+
+.page-header {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.page-header h1 {
+  margin: 0;
+}
+
+.settings-link,
+.more-link {
+  display: inline-block;
+  align-content: center;
+  min-height: var(--touch-target);
+  color: var(--accent);
+}
+
+/* Carte de la seule chose à faire maintenant */
+.main-card {
+  border: 2px solid var(--accent);
+}
+
+.help.date {
+  margin-bottom: 0.75rem;
+}
+
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.kicker {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--text-muted);
 }
 
 .empty {
@@ -451,6 +498,8 @@ input[type='checkbox'] {
 
 .row-link {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
   align-items: center;
   min-height: var(--touch-target);
 }
@@ -661,7 +710,7 @@ label.row {
   justify-content: center;
   min-width: 0;
   min-height: calc(var(--touch-target) + 1rem);
-  /* Plafonné : au-delà, « Garde-manger » ne tient plus dans un quart de l'écran */
+  /* Plafonné : au-delà, « Aujourd’hui » ne tient plus dans un quart de l'écran */
   font-size: min(0.8125rem, 14px);
   text-align: center;
   color: var(--text-muted);

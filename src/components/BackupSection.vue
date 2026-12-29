@@ -5,6 +5,7 @@ import { useBackup } from '../composables/useBackup'
 import { useStore } from '../composables/useStore'
 import { parseBackup, type AppData, type Backup } from '../domain/backup'
 import { formatDay, toDay } from '../domain/dates'
+import AppEmoji from './AppEmoji.vue'
 
 const { products, shoppingItems, aisles, recipes, meals, profile, replaceAll } = useStore()
 const { lastBackup, canShare, share, download, markSaved } = useBackup()
@@ -56,7 +57,7 @@ async function replace() {
 
 <template>
   <section class="card" aria-labelledby="backup-title">
-    <h2 id="backup-title">Sauvegarde</h2>
+    <h2 id="backup-title"><AppEmoji icon="💾" />Sauvegarde</h2>
     <p class="text">
       {{ lastBackup ? `Dernière sauvegarde : ${dayOf(lastBackup)}.` : 'Aucune sauvegarde pour l’instant.' }}
     </p>

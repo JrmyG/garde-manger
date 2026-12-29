@@ -73,7 +73,7 @@ async function save() {
 <template>
   <dialog ref="dialog" aria-labelledby="cook-title">
     <form class="form" novalidate @submit.prevent="save">
-      <h2 id="cook-title">Retirer du garde-manger</h2>
+      <h2 id="cook-title">Retirer de mon placard</h2>
       <p class="help">Vérifie ce que tu as vraiment utilisé. Le stock baisse seulement quand tu valides.</p>
       <fieldset v-for="(row, index) in rows" :key="index" class="form cook-row">
         <legend>{{ formatIngredient(row.ingredient) }}</legend>

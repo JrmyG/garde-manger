@@ -67,7 +67,8 @@ it('trie par péremption, puis par nom', () => {
 it.each([
   ['2026-12-30', 'Périmé'],
   ['2026-12-31', 'Aujourd’hui'],
-  ['2027-01-03', 'J-3'],
+  ['2027-01-01', 'Demain'],
+  ['2027-01-03', 'Dans 3 jours'],
   ['2027-01-04', undefined],
   [null, undefined],
 ])('signale la péremption du %s : %s', (expiresOn, label) => {

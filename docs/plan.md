@@ -92,15 +92,16 @@ Ta sauvegarde sur Google est une bonne idée : le même fichier protège tes don
 
 ## 2. Écrans et parcours
 
-Quatre onglets en bas : **Courses** (accueil), **Garde-manger**, **Repas** (étape 8), **Réglages**.
+Quatre onglets en bas : **Aujourd'hui** (accueil), **Courses**, **Repas**, **Placard**. Réglages : lien en haut des onglets.
 
 | Route | Contenu |
 |---|---|
+| `#/aujourdhui` | Repas à venir, produits à finir, courses, repas à prévoir |
 | `#/courses` | Ajout rapide avec produits connus proposés, liste par rayon, section « À racheter ? », boutons « Ranger (n) » et « Importer », total estimé en bas |
 | `#/importer` | Choix (placards, courses, ticket, semaine), copier la consigne, coller la réponse, aperçu à corriger, confirmer |
 | `#/repas` | Plat du jour, planning, recettes, « J'ai cuisiné » |
 | `#/courses/ranger` | Pour chaque article coché : quantité, date facultative, seuil si produit nouveau ; choix « ranger » ou « retirer seulement » |
-| `#/garde-manger` | Recherche, produits triés par péremption la plus proche, badges « périmé », « J-2 » (3 jours ou moins), « presque épuisé », bouton « − » pour les pièces |
+| `#/garde-manger` | Recherche, produits triés par péremption la plus proche, badges « périmé », « Dans 2 jours » (3 jours ou moins), « presque épuisé », bouton « − » pour les pièces |
 | `#/garde-manger/produit/:id` (ou `nouveau`) | Fiche, lots, consommer, ajouter un lot, supprimer |
 | `#/garde-manger/point` | « Faire le point » : tous les produits à la suite, quantité restante à corriger, un seul enregistrement |
 | `#/reglages` | Sauvegarder, importer, date de la dernière sauvegarde, rayons, version de l'app |

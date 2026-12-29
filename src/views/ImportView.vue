@@ -21,13 +21,15 @@ import { parseQuantity, toInput } from '../domain/quantity'
 import { estimateTotal, formatPrice, parsePrice, toLines } from '../domain/shopping'
 import { goBack, paths } from '../router'
 
+const props = defineProps<{ week: boolean }>()
 const { products, shoppingItems, aisles, profile, today, importEntries } = useStore()
 const { error, busy, run } = useAction()
 const { error: copyError, run: runCopy } = useAction()
 const copied = ref(false)
+if (props.week) state.type = 'week'
 
 const labels: Record<ImportType, { choice: string; send: string; save: string }> = {
-  stock: { choice: 'Photos de placards ou de frigo', send: 'joins tes photos', save: 'Mettre à jour le garde-manger' },
+  stock: { choice: 'Photos de placards ou de frigo', send: 'joins tes photos', save: 'Mettre à jour mon placard' },
   shopping: { choice: 'Liste de courses', send: 'joins une photo ou écris ce qu’il te faut', save: 'Ajouter aux courses' },
   receipt: { choice: 'Ticket de caisse', send: 'joins la photo du ticket', save: 'Ranger les achats' },
   week: { choice: 'Repas de la semaine', send: 'valide le planning avec elle', save: 'Enregistrer la semaine' },

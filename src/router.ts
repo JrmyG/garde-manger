@@ -1,16 +1,18 @@
 import { onMounted, onUnmounted, readonly, shallowRef } from 'vue'
 
-export type Tab = 'shopping' | 'pantry' | 'meals' | 'settings'
+export type Tab = 'today' | 'shopping' | 'meals' | 'pantry'
+type Screen = Tab | 'settings' | 'profile' | 'putAway' | 'stocktake' | 'import' | 'importWeek'
 
 // `id: null` : création d'un produit.
 export type Route =
-  | { name: Tab | 'putAway' | 'stocktake' | 'import' | 'profile' }
+  | { name: Screen }
   | { name: 'welcome'; step: number }
   | { name: 'product'; id: string | null }
   | { name: 'recipe'; id: string; mealId: string | null }
 
 // `satisfies` vérifie que chaque écran a son adresse, sans perdre les valeurs exactes.
 export const paths = {
+  today: '#/aujourdhui',
   shopping: '#/courses',
   pantry: '#/garde-manger',
   meals: '#/repas',
@@ -18,8 +20,10 @@ export const paths = {
   putAway: '#/courses/ranger',
   stocktake: '#/garde-manger/point',
   import: '#/importer',
+  /** Le même écran, avec « Repas de la semaine » déjà choisi. */
+  importWeek: '#/importer/repas',
   profile: '#/reglages/profil',
-} satisfies Record<Tab | 'putAway' | 'stocktake' | 'import' | 'profile', string>
+} satisfies Record<Screen, string>
 
 const PRODUCT_PREFIX = `${paths.pantry}/produit/`
 const NEW_PRODUCT = 'nouveau'
@@ -58,14 +62,9 @@ export function parseRoute(hash: string): Route {
     const step = Number(path.slice(WELCOME_PREFIX.length))
     return { name: 'welcome', step: Number.isInteger(step) && step >= 1 && step <= WELCOME_STEPS ? step : 1 }
   }
-  if (path === paths.profile) return { name: 'profile' }
-  if (path === paths.meals) return { name: 'meals' }
-  if (path === paths.pantry) return { name: 'pantry' }
-  if (path === paths.settings) return { name: 'settings' }
-  if (path === paths.putAway) return { name: 'putAway' }
-  if (path === paths.stocktake) return { name: 'stocktake' }
-  if (path === paths.import) return { name: 'import' }
-  return { name: 'shopping' }
+  // Object.keys renvoie des string : on précise qu'il s'agit bien des noms d'écran.
+  const name = (Object.keys(paths) as Screen[]).find((screen) => paths[screen] === path)
+  return { name: name ?? 'today' }
 }
 
 // Vrai dès qu'on a changé d'écran dans l'app : revenir en arrière ne la quittera pas.
