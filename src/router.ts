@@ -1,16 +1,18 @@
 import { onMounted, onUnmounted, readonly, shallowRef } from 'vue'
 
-export type Tab = 'shopping' | 'pantry' | 'settings'
+export type Tab = 'shopping' | 'pantry' | 'meals' | 'settings'
 
 // `id: null` : création d'un produit.
 export type Route =
   | { name: Tab | 'putAway' | 'stocktake' | 'import' }
   | { name: 'product'; id: string | null }
+  | { name: 'recipe'; id: string; mealId: string | null }
 
 // `satisfies` vérifie que chaque écran a son adresse, sans perdre les valeurs exactes.
 export const paths = {
   shopping: '#/courses',
   pantry: '#/garde-manger',
+  meals: '#/repas',
   settings: '#/reglages',
   putAway: '#/courses/ranger',
   stocktake: '#/garde-manger/point',
@@ -19,6 +21,13 @@ export const paths = {
 
 const PRODUCT_PREFIX = `${paths.pantry}/produit/`
 const NEW_PRODUCT = 'nouveau'
+
+const RECIPE_PREFIX = `${paths.meals}/recette/`
+
+/** `mealId` : le repas prévu qui mène à cette recette, à marquer comme cuisiné. */
+export function recipePath(id: string, mealId: string | null = null): string {
+  return RECIPE_PREFIX + id + (mealId === null ? '' : `/${mealId}`)
+}
 
 export function productPath(id: string | null): string {
   return PRODUCT_PREFIX + (id ?? NEW_PRODUCT)
@@ -31,6 +40,11 @@ export function parseRoute(hash: string): Route {
     const id = path.slice(PRODUCT_PREFIX.length)
     return { name: 'product', id: id === NEW_PRODUCT ? null : id }
   }
+  if (path.startsWith(RECIPE_PREFIX)) {
+    const [id = '', mealId = null] = path.slice(RECIPE_PREFIX.length).split('/')
+    return { name: 'recipe', id, mealId }
+  }
+  if (path === paths.meals) return { name: 'meals' }
   if (path === paths.pantry) return { name: 'pantry' }
   if (path === paths.settings) return { name: 'settings' }
   if (path === paths.putAway) return { name: 'putAway' }

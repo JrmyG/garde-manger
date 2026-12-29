@@ -5,9 +5,11 @@ import { useBackup } from './composables/useBackup'
 import { useStore } from './composables/useStore'
 import { paths, useRoute, type Route, type Tab } from './router'
 import ImportView from './views/ImportView.vue'
+import MealsView from './views/MealsView.vue'
 import PantryView from './views/PantryView.vue'
 import ProductView from './views/ProductView.vue'
 import PutAwayView from './views/PutAwayView.vue'
+import RecipeView from './views/RecipeView.vue'
 import SettingsView from './views/SettingsView.vue'
 import ShoppingView from './views/ShoppingView.vue'
 import StocktakeView from './views/StocktakeView.vue'
@@ -16,6 +18,7 @@ import StocktakeView from './views/StocktakeView.vue'
 const tabs: Record<Tab, { label: string; icon: string }> = {
   shopping: { label: 'Courses', icon: '🛒' },
   pantry: { label: 'Garde-manger', icon: '🥫' },
+  meals: { label: 'Repas', icon: '🍳' },
   settings: { label: 'Réglages', icon: '⚙️' },
 }
 
@@ -33,6 +36,8 @@ const tabOf: Record<Route['name'], Tab> = {
   pantry: 'pantry',
   product: 'pantry',
   stocktake: 'pantry',
+  meals: 'meals',
+  recipe: 'meals',
   settings: 'settings',
 }
 const activeTab = computed(() => tabOf[route.value.name])
@@ -63,6 +68,8 @@ start()
       <!-- key : une autre fiche repart d'un formulaire neuf -->
       <ProductView v-else-if="route.name === 'product'" :id="route.id" :key="route.id ?? ''" />
       <StocktakeView v-else-if="route.name === 'stocktake'" />
+      <MealsView v-else-if="route.name === 'meals'" />
+      <RecipeView v-else-if="route.name === 'recipe'" :id="route.id" :key="route.id" :meal-id="route.mealId" />
       <SettingsView v-else />
     </template>
   </main>

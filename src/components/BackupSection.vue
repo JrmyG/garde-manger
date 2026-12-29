@@ -6,7 +6,7 @@ import { useStore } from '../composables/useStore'
 import { parseBackup, type AppData, type Backup } from '../domain/backup'
 import { formatDay, toDay } from '../domain/dates'
 
-const { products, shoppingItems, aisles, replaceAll } = useStore()
+const { products, shoppingItems, aisles, recipes, meals, replaceAll } = useStore()
 const { lastBackup, canShare, share, download, markSaved } = useBackup()
 const { error, busy, run } = useAction()
 
@@ -22,6 +22,8 @@ const summary = (data: AppData) =>
     count(data.products.length, 'produit'),
     count(data.shoppingItems.length, 'article') + ' de courses',
     count(data.aisles.length, 'rayon'),
+    count(data.recipes.length, 'recette'),
+    `${data.meals.length} repas`,
   ].join(', ')
 
 function save(action: () => Promise<void>) {
@@ -79,7 +81,7 @@ async function replace() {
       <h2 id="import-title">Remplacer tes données ?</h2>
       <p class="text"><strong>Sauvegarde du {{ dayOf(backup.exportedAt) }}</strong><br />{{ summary(backup) }}</p>
       <p class="text">
-        <strong>Seront effacés de ce téléphone</strong><br />{{ summary({ products, shoppingItems, aisles }) }}
+        <strong>Seront effacés de ce téléphone</strong><br />{{ summary({ products, shoppingItems, aisles, recipes, meals }) }}
       </p>
       <button type="button" class="button secondary" :disabled="busy" @click="save(download)">Télécharger d’abord mes données actuelles</button>
       <p v-if="error" class="error" role="alert">{{ error }}</p>

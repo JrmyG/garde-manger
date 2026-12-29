@@ -1,18 +1,20 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import { defaultAisles } from '../domain/aisles'
-import type { Aisle, Product, ShoppingItem } from '../domain/types'
+import type { Aisle, Meal, Product, Recipe, ShoppingItem } from '../domain/types'
 
 interface Schema extends DBSchema {
   products: { key: string; value: Product }
   shoppingItems: { key: string; value: ShoppingItem }
   aisles: { key: string; value: Aisle }
+  recipes: { key: string; value: Recipe }
+  meals: { key: string; value: Meal }
 }
 
 export type Database = IDBPDatabase<Schema>
 
 // Le nom porte celui de l'app : les autres apps du même domaine partagent IndexedDB.
 export const DB_NAME = 'garde-manger'
-export const DB_VERSION = 1
+export const DB_VERSION = 2
 
 /**
  * @param onOutdated appelé quand un autre onglet a besoin d'une base plus récente :
@@ -29,6 +31,10 @@ export function openDatabase(name = DB_NAME, onOutdated: () => void = () => {}):
         db.createObjectStore('aisles', { keyPath: 'id' })
         const aisles = transaction.objectStore('aisles')
         await Promise.all(defaultAisles.map((aisle) => aisles.add(aisle)))
+      }
+      if (oldVersion < 2) {
+        db.createObjectStore('recipes', { keyPath: 'id' })
+        db.createObjectStore('meals', { keyPath: 'id' })
       }
     },
     blocking(_currentVersion, _blockedVersion, event) {

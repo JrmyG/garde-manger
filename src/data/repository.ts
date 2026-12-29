@@ -1,12 +1,13 @@
 import { suggestAisle } from '../domain/aisles'
 import type { AppData } from '../domain/backup'
-import type { ImportType } from '../domain/claudeImport'
+import type { ImportedWeek, ImportType } from '../domain/claudeImport'
 import { UserError } from '../domain/errors'
+import { mealId } from '../domain/meals'
 import { convertQuantity } from '../domain/quantity'
 import { findLine, findProduct, linkItem, scalePrice, toLines } from '../domain/shopping'
-import { convertLots, putLot, setTotal } from '../domain/stock'
+import { consume, convertLots, putLot, setTotal, totalQuantity } from '../domain/stock'
 import { cleanName, normalizeName } from '../domain/text'
-import type { Aisle, Lot, Product, ShoppingItem, Unit } from '../domain/types'
+import type { Aisle, Lot, Meal, Product, Recipe, ShoppingItem, Unit } from '../domain/types'
 import type { Database } from './db'
 
 // Dans une transaction IndexedDB, n'attendre que la base : elle se ferme toute seule
@@ -39,13 +40,15 @@ export interface PurchasedItem {
 }
 
 export async function loadAll(db: Database): Promise<AppData> {
-  const tx = db.transaction(['products', 'shoppingItems', 'aisles'])
-  const [products, shoppingItems, aisles] = await Promise.all([
+  const tx = db.transaction(['products', 'shoppingItems', 'aisles', 'recipes', 'meals'])
+  const [products, shoppingItems, aisles, recipes, meals] = await Promise.all([
     tx.objectStore('products').getAll(),
     tx.objectStore('shoppingItems').getAll(),
     tx.objectStore('aisles').getAll(),
+    tx.objectStore('recipes').getAll(),
+    tx.objectStore('meals').getAll(),
   ])
-  return { products, shoppingItems, aisles: aisles.sort((a, b) => a.position - b.position) }
+  return { products, shoppingItems, aisles: aisles.sort((a, b) => a.position - b.position), recipes, meals }
 }
 
 /**
@@ -311,13 +314,26 @@ export interface ImportEntry {
  * Enregistre un import Claude en une transaction.
  * - stock : la quantité vue remplace celle enregistrée, comme « Faire le point » ;
  * - receipt : l'achat s'ajoute au stock et quitte la liste de courses ;
- * - shopping : l'article rejoint la liste, ou met à jour celui qui y est déjà.
+ * - shopping : l'article rejoint la liste, ou met à jour celui qui y est déjà ;
+ * - week : comme shopping, avec en plus les repas et les recettes de la semaine.
  */
-export async function importEntries(db: Database, type: ImportType, entries: readonly ImportEntry[]): Promise<void> {
-  const tx = db.transaction(['products', 'shoppingItems'], 'readwrite')
+export async function importEntries(
+  db: Database,
+  type: ImportType,
+  entries: readonly ImportEntry[],
+  week: ImportedWeek | null = null,
+): Promise<void> {
+  const tx = db.transaction(['products', 'shoppingItems', 'recipes', 'meals'], 'readwrite')
   const productStore = tx.objectStore('products')
   const itemStore = tx.objectStore('shoppingItems')
-  const [products, storedItems] = await Promise.all([productStore.getAll(), itemStore.getAll()])
+  const recipeStore = tx.objectStore('recipes')
+  const mealStore = tx.objectStore('meals')
+  const [products, storedItems, storedRecipes, storedMeals] = await Promise.all([
+    productStore.getAll(),
+    itemStore.getAll(),
+    recipeStore.getAll(),
+    mealStore.getAll(),
+  ])
 
   // Tout calculer d'abord : une erreur ici n'a encore rien écrit.
   const changedProducts = new Map<string, Product>()
@@ -337,7 +353,7 @@ export async function importEntries(db: Database, type: ImportType, entries: rea
     const known = findProduct(allProducts, name)
     const line = findLine(toLines([...items.values()], allProducts), name)
 
-    if (type === 'shopping') {
+    if (type === 'shopping' || type === 'week') {
       const item = line
         ? updateItem(line.item, line.unit, convert(line.unit), entry.price)
         : createItem(entry, name, known, convert(known?.unit ?? entry.unit))
@@ -370,9 +386,79 @@ export async function importEntries(db: Database, type: ImportType, entries: rea
     }
   }
 
+  const { recipes, meals } = week ? mergeWeek(week, storedRecipes, storedMeals) : { recipes: [], meals: [] }
+
+  for (const recipe of recipes) recipeStore.put(recipe)
+  for (const meal of meals) mealStore.put(meal)
   for (const product of changedProducts.values()) productStore.put(product)
   for (const item of changedItems.values()) itemStore.put(item)
   for (const id of removedItems) itemStore.delete(id)
+  await tx.done
+}
+
+/** Une recette de même nom est mise à jour. Un repas remplace celui du même créneau. */
+function mergeWeek(week: ImportedWeek, storedRecipes: readonly Recipe[], storedMeals: readonly Meal[]) {
+  const byName = new Map(storedRecipes.map((recipe) => [normalizeName(recipe.name), recipe]))
+  const recipes = new Map<string, Recipe>()
+  for (const recipe of week.recipes) {
+    const key = normalizeName(recipe.name)
+    const saved = { ...recipe, id: byName.get(key)?.id ?? crypto.randomUUID() }
+    byName.set(key, saved)
+    recipes.set(saved.id, saved)
+  }
+  const meals = week.meals.map(({ day, moment, title, recipe, note }): Meal => {
+    const id = mealId(day, moment)
+    const recipeId = recipe === null ? null : (byName.get(normalizeName(recipe))?.id ?? null)
+    const previous = storedMeals.find((meal) => meal.id === id)
+    // Réimporter la semaine ne doit pas proposer de recuisiner, donc de retirer le stock deux fois.
+    const cooked = previous?.cooked === true && previous.recipeId === recipeId
+    return { id, day, moment, title, recipeId, note, cooked }
+  })
+  return { recipes: [...recipes.values()], meals }
+}
+
+/**
+ * « J'ai cuisiné » : retire les quantités du stock, dans l'unité donnée, et marque le repas.
+ * En cas d'erreur sur un produit, rien n'est retiré.
+ */
+export async function cook(
+  db: Database,
+  mealToMark: string | null,
+  uses: readonly { productId: string; quantity: number; unit: Unit }[],
+): Promise<void> {
+  const tx = db.transaction(['products', 'meals'], 'readwrite')
+  const productStore = tx.objectStore('products')
+  const mealStore = tx.objectStore('meals')
+  const [products, meal] = await Promise.all([
+    productStore.getAll(),
+    mealToMark === null ? undefined : mealStore.get(mealToMark),
+  ])
+  if (meal?.cooked) throw new UserError('Ce repas est déjà marqué comme cuisiné.')
+
+  // Deux ingrédients peuvent utiliser le même produit : le second part de ce que laisse le premier.
+  const changed = new Map(products.map((product) => [product.id, product]))
+  for (const { productId, quantity, unit } of uses) {
+    const product = changed.get(productId)
+    if (!product) throw new UserError('Un produit n’existe plus. Rouvre cette recette.')
+    const used = convertQuantity(quantity, unit, product.unit)
+    if (!used) throw new UserError(`« ${product.name} » : cette quantité ne convient pas.`)
+    if (used > totalQuantity(product.lots)) throw new UserError(`« ${product.name} » : il n’en reste pas autant.`)
+    changed.set(productId, { ...product, lots: consume(product.lots, used) })
+  }
+
+  for (const id of new Set(uses.map(({ productId }) => productId))) productStore.put(changed.get(id)!)
+  if (meal) mealStore.put({ ...meal, cooked: true })
+  await tx.done
+}
+
+/** Supprime la recette. Les repas qui l'utilisaient gardent leur titre. */
+export async function deleteRecipe(db: Database, id: string): Promise<void> {
+  const tx = db.transaction(['recipes', 'meals'], 'readwrite')
+  const mealStore = tx.objectStore('meals')
+  for (const meal of await mealStore.getAll()) {
+    if (meal.recipeId === id) mealStore.put({ ...meal, recipeId: null })
+  }
+  tx.objectStore('recipes').delete(id)
   await tx.done
 }
 
@@ -393,17 +479,22 @@ function updateItem(item: ShoppingItem, unit: Unit, quantity: number | null, pri
 }
 
 /** Import : remplace toutes les données, déjà vérifiées par `parseBackup`, en une transaction. */
-export async function replaceAll(db: Database, { products, shoppingItems, aisles }: AppData): Promise<void> {
-  const tx = db.transaction(['products', 'shoppingItems', 'aisles'], 'readwrite')
+export async function replaceAll(
+  db: Database,
+  { products, shoppingItems, aisles, recipes, meals }: AppData,
+): Promise<void> {
+  const tx = db.transaction(['products', 'shoppingItems', 'aisles', 'recipes', 'meals'], 'readwrite')
   const productStore = tx.objectStore('products')
   const itemStore = tx.objectStore('shoppingItems')
   const aisleStore = tx.objectStore('aisles')
-  productStore.clear()
-  itemStore.clear()
-  aisleStore.clear()
+  const recipeStore = tx.objectStore('recipes')
+  const mealStore = tx.objectStore('meals')
+  for (const store of [productStore, itemStore, aisleStore, recipeStore, mealStore]) store.clear()
   for (const product of products) productStore.put(product)
   for (const item of shoppingItems) itemStore.put(item)
   for (const aisle of aisles) aisleStore.put(aisle)
+  for (const recipe of recipes) recipeStore.put(recipe)
+  for (const meal of meals) mealStore.put(meal)
   await tx.done
 }
 

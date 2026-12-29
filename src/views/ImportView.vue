@@ -10,6 +10,7 @@ const state = reactive({ type: 'stock' as ImportType, text: '', drafts: [] as Im
 
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
+import WeekPreview from '../components/WeekPreview.vue'
 import ImportRow from '../components/ImportRow.vue'
 import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
@@ -29,6 +30,7 @@ const labels: Record<ImportType, { choice: string; send: string; save: string }>
   stock: { choice: 'Photos de placards ou de frigo', send: 'joins tes photos', save: 'Mettre à jour le garde-manger' },
   shopping: { choice: 'Liste de courses', send: 'joins une photo ou écris ce qu’il te faut', save: 'Ajouter aux courses' },
   receipt: { choice: 'Ticket de caisse', send: 'joins la photo du ticket', save: 'Ranger les achats' },
+  week: { choice: 'Repas de la semaine', send: 'valide le planning avec lui', save: 'Enregistrer la semaine' },
 }
 
 const prompt = computed(() =>
@@ -43,9 +45,11 @@ const prompt = computed(() =>
 const groups = computed(() =>
   [
     { title: 'À compléter', drafts: state.drafts.filter(({ id }) => state.incomplete.includes(id)) },
-    { title: 'À vérifier', drafts: state.drafts.filter(({ id }) => !state.incomplete.includes(id)) },
+    { title: reply.value?.type === 'week' ? 'À acheter' : 'À vérifier', drafts: state.drafts.filter(({ id }) => !state.incomplete.includes(id)) },
   ].filter(({ drafts }) => drafts.length > 0),
 )
+// Les articles d'une semaine sont des articles de courses comme les autres.
+const rowType = computed(() => (reply.value?.type === 'week' ? 'shopping' : (reply.value?.type ?? 'stock')))
 const included = computed(() => state.drafts.filter((draft) => draft.included))
 const readTotal = computed(() => estimateTotal(reply.value?.items ?? []).total)
 
@@ -75,7 +79,7 @@ async function read() {
     const result = parseReply(state.text, aisles.value)
     state.drafts = result.items.map((item, id) => {
       const { quantity, labelQuantity, unit } = startingQuantity(item, products.value)
-      const missing = quantity === null && result.type !== 'shopping'
+      const missing = quantity === null && (result.type === 'stock' || result.type === 'receipt')
       return {
         id,
         included: true,
@@ -100,7 +104,8 @@ async function read() {
 function toEntry(draft: ImportDraft, type: ImportType): ImportEntry {
   const quantity = parseQuantity(draft.quantity)
   const empty = draft.quantity.trim() === ''
-  if (!quantity && !(type === 'shopping' && empty)) {
+  const optional = type === 'shopping' || type === 'week'
+  if (!quantity && !(optional && empty)) {
     throw new UserError(`« ${draft.name} » : indique une quantité, ou décoche-le.`)
   }
   const price = parsePrice(draft.price)
@@ -120,11 +125,15 @@ function reset() {
 }
 
 async function save() {
-  const type = reply.value?.type
-  if (!type) return
-  if (!(await run(async () => importEntries(type, included.value.map((draft) => toEntry(draft, type)))))) return
+  if (!reply.value) return
+  const { type, week } = reply.value
+  const saved = await run(async () => {
+    const entries = included.value.map((draft) => toEntry(draft, type))
+    await importEntries(type, entries, week)
+  })
+  if (!saved) return
   reset()
-  location.replace(type === 'shopping' ? paths.shopping : paths.pantry)
+  location.replace({ stock: paths.pantry, receipt: paths.pantry, shopping: paths.shopping, week: paths.meals }[type])
 }
 </script>
 
@@ -179,10 +188,12 @@ async function save() {
       </ul>
     </section>
 
+    <WeekPreview v-if="reply.week" :week="reply.week" />
+
     <section v-for="group in groups" :key="group.title" class="aisle">
       <h2>{{ group.title }} ({{ group.drafts.length }})</h2>
       <ul class="list">
-        <ImportRow v-for="draft in group.drafts" :key="draft.id" :model-value="draft" :type="reply.type" />
+        <ImportRow v-for="draft in group.drafts" :key="draft.id" :model-value="draft" :type="rowType" />
       </ul>
     </section>
 
@@ -190,7 +201,9 @@ async function save() {
 
     <div class="actions">
       <p v-if="error" class="error" role="alert">{{ error }}</p>
-      <button class="button" :disabled="busy || included.length === 0">{{ labels[reply.type].save }} ({{ included.length }})</button>
+      <button class="button" :disabled="busy || (included.length === 0 && !reply.week)">
+        {{ labels[reply.type].save }}{{ reply.week ? '' : ` (${included.length})` }}
+      </button>
     </div>
   </form>
 </template>
