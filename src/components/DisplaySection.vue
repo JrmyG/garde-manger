@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useDisplay, type Display } from '../composables/useDisplay'
+import AppEmoji from './AppEmoji.vue'
 import ChoiceChip from './ChoiceChip.vue'
 
 const display = useDisplay()
@@ -8,7 +9,7 @@ const sizes: Record<Display['text'], string> = { normal: 'Normal', large: 'Grand
 
 <template>
   <section class="card" aria-labelledby="display-title">
-    <h2 id="display-title">Affichage</h2>
+    <h2 id="display-title"><AppEmoji icon="👁️" />Affichage</h2>
     <div class="choice-group" role="group" aria-label="Taille du texte">
       <strong>Taille du texte</strong>
       <div class="chips">

@@ -23,6 +23,6 @@ describe('parseRoute', () => {
   })
 
   it.each(['', '#', '#/', '#/inconnu', '#/garde-manger/produit/'])('gère « %s » sans page vide', (hash) => {
-    expect(['shopping', 'pantry']).toContain(parseRoute(hash).name)
+    expect(['today', 'pantry']).toContain(parseRoute(hash).name)
   })
 })

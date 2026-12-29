@@ -47,7 +47,8 @@ export function expiryBadge(expiresOn: string | null, today: string): ExpiryBadg
   const days = daysBetween(today, expiresOn)
   if (days < 0) return { level: 'expired', label: 'Périmé' }
   if (days === 0) return { level: 'soon', label: 'Aujourd’hui' }
-  return days <= SOON_DAYS ? { level: 'soon', label: `J-${days}` } : null
+  if (days === 1) return { level: 'soon', label: 'Demain' }
+  return days <= SOON_DAYS ? { level: 'soon', label: `Dans ${days} jours` } : null
 }
 
 /** Retire une quantité en vidant d'abord les lots qui périment en premier. */

@@ -41,9 +41,9 @@ export interface CookingSuggestion {
 }
 
 export function suggestUse(ingredient: Ingredient, product: Product | undefined): CookingSuggestion {
-  if (!product) return { quantity: null, unit: ingredient.unit, note: 'Pas dans le garde-manger' }
+  if (!product) return { quantity: null, unit: ingredient.unit, note: 'Pas dans ton placard' }
   const stock = totalQuantity(product.lots)
-  if (stock === 0) return { quantity: null, unit: product.unit, note: 'Épuisé dans le garde-manger' }
+  if (stock === 0) return { quantity: null, unit: product.unit, note: 'Épuisé dans ton placard' }
 
   const left = `Il en reste ${formatQuantity(stock, product.unit)}`
   const needed =

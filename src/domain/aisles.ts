@@ -1,4 +1,4 @@
-import { normalizeName } from './text'
+import { toWords } from './text'
 import type { Aisle } from './types'
 
 // Identifiants fixes : la proposition de rayon marche encore si l'utilisateur le renomme.
@@ -26,14 +26,6 @@ const rules: readonly (readonly [aisleId: string, keywords: readonly string[]])[
   ['grocery', ['pâte', 'spaghetti', 'coquillette', 'nouille', 'riz', 'semoule', 'quinoa', 'lentille', 'farine', 'sucre', 'sel', 'poivre', 'épice', 'curry', 'cumin', 'paprika', 'cannelle', 'moutarde', 'ketchup', 'mayonnaise', 'miel', 'chocolat', 'café', 'thé', 'céréale', 'biscuit', 'thon', 'sardine', 'maïs', 'chapelure', 'levure']],
   ['produce', ['pomme', 'pomme de terre', 'banane', 'orange', 'citron', 'poire', 'fraise', 'raisin', 'ananas', 'avocat', 'kiwi', 'mangue', 'tomate', 'carotte', 'courgette', 'aubergine', 'poivron', 'oignon', 'ail', 'échalote', 'salade', 'concombre', 'champignon', 'brocoli', 'chou', 'poireau', 'haricot vert', 'épinard', 'radis', 'patate', 'persil', 'basilic', 'légume', 'fruit']],
 ]
-
-/** Mots au singulier, entourés d'espaces pour ne comparer que des mots entiers. */
-function toWords(text: string): string {
-  const words = normalizeName(text)
-    .split(/[^a-z0-9-]+/)
-    .map((word) => word.replace(/[sx]$/, ''))
-  return ` ${words.join(' ')} `
-}
 
 /** Propose un rayon existant d'après le nom du produit, ou null. */
 export function suggestAisle(name: string, aisles: readonly Aisle[]): string | null {

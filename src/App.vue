@@ -14,14 +14,15 @@ import RecipeView from './views/RecipeView.vue'
 import SettingsView from './views/SettingsView.vue'
 import ShoppingView from './views/ShoppingView.vue'
 import StocktakeView from './views/StocktakeView.vue'
+import TodayView from './views/TodayView.vue'
 import WelcomeView from './views/WelcomeView.vue'
 
 // Record<Tab, ...> : ajouter un onglet sans son libellé devient une erreur de compilation.
 const tabs: Record<Tab, { label: string; icon: string }> = {
+  today: { label: 'Aujourd’hui', icon: '☀️' },
   shopping: { label: 'Courses', icon: '🛒' },
-  pantry: { label: 'Garde-manger', icon: '🥫' },
   meals: { label: 'Repas', icon: '🍳' },
-  settings: { label: 'Réglages', icon: '⚙️' },
+  pantry: { label: 'Placard', icon: '🥫' },
 }
 
 const route = useRoute()
@@ -30,20 +31,22 @@ const { updateReady, applyUpdate } = useAppUpdate()
 const { reminder, postpone } = useBackup()
 const screen = useTemplateRef('screen')
 
-// Onglet allumé pour chaque écran.
-const tabOf: Record<Route['name'], Tab> = {
+// Onglet allumé pour chaque écran. null : les réglages n'appartiennent à aucun onglet.
+const tabOf: Record<Route['name'], Tab | null> = {
+  today: 'today',
   shopping: 'shopping',
   putAway: 'shopping',
   import: 'shopping',
+  importWeek: 'meals',
   pantry: 'pantry',
   product: 'pantry',
   stocktake: 'pantry',
   meals: 'meals',
   recipe: 'meals',
-  settings: 'settings',
-  profile: 'settings',
+  settings: null,
+  profile: null,
   // Une fois les questions passées, leur adresse ramène à l'accueil.
-  welcome: 'shopping',
+  welcome: 'today',
 }
 // Aucun profil : premier lancement, ou première ouverture depuis l'ajout des questions.
 const welcome = computed(() => status.value === 'ready' && profile.value === null)
@@ -52,7 +55,10 @@ const activeTab = computed(() => tabOf[route.value.name])
 
 watch(
   [activeTab, welcome],
-  () => (document.title = welcome.value ? 'Bienvenue' : tabs[activeTab.value].label),
+  () => {
+    const tab = activeTab.value
+    document.title = welcome.value ? 'Bienvenue' : tab ? tabs[tab].label : 'Réglages'
+  },
   { immediate: true },
 )
 watch(route, async () => {
@@ -78,9 +84,10 @@ start()
     </div>
     <WelcomeView v-else-if="welcome" :step="welcomeStep" />
     <template v-else>
-      <ShoppingView v-if="route.name === 'shopping' || route.name === 'welcome'" />
+      <TodayView v-if="route.name === 'today' || route.name === 'welcome'" />
+      <ShoppingView v-else-if="route.name === 'shopping'" />
       <PutAwayView v-else-if="route.name === 'putAway'" />
-      <ImportView v-else-if="route.name === 'import'" />
+      <ImportView v-else-if="route.name === 'import' || route.name === 'importWeek'" :week="route.name === 'importWeek'" />
       <PantryView v-else-if="route.name === 'pantry'" />
       <!-- key : une autre fiche repart d'un formulaire neuf -->
       <ProductView v-else-if="route.name === 'product'" :id="route.id" :key="route.id ?? ''" />

@@ -35,7 +35,7 @@ async function next(answer: Partial<Profile>) {
     location.hash = welcomePath(props.step + 1)
     return
   }
-  if (await run(() => saveProfile(answers))) location.replace(paths.shopping)
+  if (await run(() => saveProfile(answers))) location.replace(paths.today)
 }
 </script>
 
