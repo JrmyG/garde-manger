@@ -2,16 +2,16 @@ import { daysBetween, isDay, toDay } from './dates'
 import { UserError } from './errors'
 import { mealId, moments } from './meals'
 import {
-  units, type Aisle, type Ingredient, type Lot, type Meal, type Product, type Recipe, type ShoppingItem,
+  units, type Aisle, type Ingredient, type Lot, type Meal, type Product, type Profile, type Recipe, type ShoppingItem,
 } from './types'
 
 const APP = 'garde-manger'
 /**
  * Version du fichier, indépendante de celle de la base. À augmenter si son contenu change de forme :
  * une ancienne app refuse alors le fichier, au lieu de perdre ce qu'elle ne connaît pas.
- * 2 : ajoute recettes et repas.
+ * 2 : ajoute recettes et repas. 3 : ajoute le profil.
  */
-const FORMAT_VERSION = 2
+const FORMAT_VERSION = 3
 const REMINDER_DAYS = 7
 /** Pas de rappel « jamais sauvegardé » pour quelques produits d'essai. */
 const REMINDER_MIN_PRODUCTS = 5
@@ -22,6 +22,7 @@ export interface AppData {
   aisles: Aisle[]
   recipes: Recipe[]
   meals: Meal[]
+  profile: Profile | null
 }
 
 export interface Backup extends AppData {
@@ -29,7 +30,8 @@ export interface Backup extends AppData {
   exportedAt: string
 }
 
-export function serializeBackup({ products, shoppingItems, aisles, recipes, meals }: AppData, now: Date): string {
+export function serializeBackup(data: AppData, now: Date): string {
+  const { products, shoppingItems, aisles, recipes, meals, profile } = data
   const content = {
     app: APP,
     formatVersion: FORMAT_VERSION,
@@ -39,6 +41,7 @@ export function serializeBackup({ products, shoppingItems, aisles, recipes, meal
     aisles,
     recipes,
     meals,
+    profile,
   }
   return JSON.stringify(content, null, 2)
 }
@@ -75,7 +78,7 @@ export function parseBackup(text: string): Backup {
   if (typeof version === 'number' && version > FORMAT_VERSION) {
     throw new UserError('Cette sauvegarde vient d’une version plus récente. Mets d’abord l’app à jour.')
   }
-  if (version !== 1 && version !== 2) damaged('version')
+  if (version !== 1 && version !== 2 && version !== 3) damaged('version')
 
   const exportedAt = readText(content.exportedAt, 'date de sauvegarde')
   if (Number.isNaN(Date.parse(exportedAt))) damaged('date de sauvegarde')
@@ -91,7 +94,8 @@ export function parseBackup(text: string): Backup {
   const recipes = version === 1 ? [] : readList(content.recipes, 'recettes', readRecipe)
   const recipeIds = new Set(recipes.map(({ id }) => id))
   const meals = version === 1 ? [] : readList(content.meals, 'repas', (value) => readMeal(value, recipeIds))
-  return { exportedAt, products, shoppingItems, aisles, recipes, meals }
+  const profile = version < 3 || content.profile === null ? null : readProfile(content.profile)
+  return { exportedAt, products, shoppingItems, aisles, recipes, meals, profile }
 }
 
 // JSON.parse peut renvoyer n'importe quoi. `unknown` oblige à vérifier chaque valeur avant de
@@ -241,5 +245,38 @@ function readMeal(value: unknown, recipeIds: Set<string>): Meal {
     recipeId: typeof meal.recipeId === 'string' && recipeIds.has(meal.recipeId) ? meal.recipeId : null,
     note: meal.note === null ? null : readText(meal.note, where),
     cooked: meal.cooked,
+  }
+}
+
+function readProfile(value: unknown): Profile {
+  const where = 'profil'
+  const profile = readRecord(value, where)
+  const { shoppingDay, preferences } = profile
+  if (typeof preferences !== 'string') damaged(where)
+  const isWeekday = typeof shoppingDay === 'number' && Number.isInteger(shoppingDay) && shoppingDay >= 0 && shoppingDay <= 6
+  if (shoppingDay !== null && shoppingDay !== 'varies' && !isWeekday) damaged(where)
+  return {
+    household: profile.household === null ? null : readHousehold(profile.household, where),
+    avoid: profile.avoid === null ? null : readAvoid(profile.avoid, where),
+    shoppingDay,
+    preferences,
+  }
+}
+
+function readHousehold(value: unknown, where: string) {
+  const household = readRecord(value, where)
+  const adults = readPositive(household.adults, where)
+  const children = readNumber(household.children, where)
+  if (!Number.isInteger(adults) || !Number.isInteger(children)) damaged(where)
+  return { adults, children }
+}
+
+function readAvoid(value: unknown, where: string) {
+  const avoid = readRecord(value, where)
+  // Une allergie illisible refuse tout le fichier : mieux vaut un échec visible qu'un oubli.
+  if (!Array.isArray(avoid.allergies) || !Array.isArray(avoid.diets)) damaged(where)
+  return {
+    allergies: avoid.allergies.map((name) => readText(name, where)),
+    diets: avoid.diets.map((name) => readText(name, where)),
   }
 }

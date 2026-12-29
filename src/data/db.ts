@@ -1,6 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import { defaultAisles } from '../domain/aisles'
-import type { Aisle, Meal, Product, Recipe, ShoppingItem } from '../domain/types'
+import type { Aisle, Meal, Product, Profile, Recipe, ShoppingItem } from '../domain/types'
 
 interface Schema extends DBSchema {
   products: { key: string; value: Product }
@@ -8,13 +8,14 @@ interface Schema extends DBSchema {
   aisles: { key: string; value: Aisle }
   recipes: { key: string; value: Recipe }
   meals: { key: string; value: Meal }
+  profile: { key: string; value: Profile }
 }
 
 export type Database = IDBPDatabase<Schema>
 
 // Le nom porte celui de l'app : les autres apps du même domaine partagent IndexedDB.
 export const DB_NAME = 'garde-manger'
-export const DB_VERSION = 2
+export const DB_VERSION = 3
 
 /**
  * @param onOutdated appelé quand un autre onglet a besoin d'une base plus récente :
@@ -36,6 +37,8 @@ export function openDatabase(name = DB_NAME, onOutdated: () => void = () => {}):
         db.createObjectStore('recipes', { keyPath: 'id' })
         db.createObjectStore('meals', { keyPath: 'id' })
       }
+      // Un seul profil par téléphone : la clé est donnée à l'écriture (voir repository.ts).
+      if (oldVersion < 3) db.createObjectStore('profile')
     },
     blocking(_currentVersion, _blockedVersion, event) {
       ;(event.target as IDBDatabase).close()

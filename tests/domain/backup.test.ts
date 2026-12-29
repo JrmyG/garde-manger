@@ -18,6 +18,7 @@ const data: AppData = {
   meals: [
     { id: '2027-01-06-dinner', day: '2027-01-06', moment: 'dinner', title: 'Crêpes', recipeId: 'r1', note: null, cooked: true },
   ],
+  profile: { household: { adults: 2, children: 1 }, avoid: { allergies: ['Gluten'], diets: [] }, shoppingDay: 5, preferences: '60 €' },
 }
 /** Sauvegarde valable, modifiée ensuite par le test. */
 function altered(change: (content: any) => void): string {
@@ -44,7 +45,7 @@ describe('refuse', () => {
   })
 
   it('une version future', () => {
-    expect(() => parseBackup(altered((content) => (content.formatVersion = 3)))).toThrow('plus récente')
+    expect(() => parseBackup(altered((content) => (content.formatVersion = 4)))).toThrow('plus récente')
   })
 
   it.each<[string, (content: any) => void]>([
@@ -66,6 +67,10 @@ describe('refuse', () => {
     ['un repas sans jour', (c) => (c.meals[0].day = null)],
     ['deux repas au même moment', (c) => c.meals.push({ ...c.meals[0] })],
     ['des repas absents', (c) => delete c.meals],
+    ['un profil absent', (c) => delete c.profile],
+    ['une allergie illisible', (c) => (c.profile.avoid.allergies = [3])],
+    ['un nombre de personnes faux', (c) => (c.profile.household.adults = 1.5)],
+    ['un jour de courses inconnu', (c) => (c.profile.shoppingDay = 7)],
     ['une case ni cochée ni décochée', (c) => (c.shoppingItems[1].checked = 'oui')],
   ])('%s', (_label, change) => {
     expect(() => parseBackup(altered(change))).toThrow('abîmée')
@@ -77,8 +82,23 @@ it('lit une sauvegarde de version 1, faite avant les recettes', () => {
     content.formatVersion = 1
     delete content.recipes
     delete content.meals
+    delete content.profile
   })
-  expect(parseBackup(old)).toEqual({ ...data, exportedAt: now.toISOString(), recipes: [], meals: [] })
+  expect(parseBackup(old)).toEqual({ ...data, exportedAt: now.toISOString(), recipes: [], meals: [], profile: null })
+})
+
+it('lit une sauvegarde de version 2, faite avant le profil', () => {
+  const old = altered((content) => {
+    content.formatVersion = 2
+    delete content.profile
+  })
+  expect(parseBackup(old)).toEqual({ ...data, exportedAt: now.toISOString(), profile: null })
+})
+
+it('garde la différence entre « pas répondu » et « rien à éviter »', () => {
+  const avoidOf = (avoid: unknown) => parseBackup(altered((content) => (content.profile.avoid = avoid))).profile?.avoid
+  expect(avoidOf(null)).toBeNull()
+  expect(avoidOf({ allergies: [], diets: [] })).toEqual({ allergies: [], diets: [] })
 })
 
 it('garde un repas dont la recette a disparu', () => {

@@ -1,10 +1,10 @@
 <script lang="ts">
 import { reactive, shallowRef } from 'vue'
 import type { ImportDraft } from '../components/ImportRow.vue'
-import type { ClaudeReply, ImportType } from '../domain/claudeImport'
+import type { AiReply, ImportType } from '../domain/aiImport'
 
 // Hors de `setup` : l'aperçu survit à un appui sur Retour, jusqu'à l'enregistrement.
-const reply = shallowRef<ClaudeReply | null>(null)
+const reply = shallowRef<AiReply | null>(null)
 const state = reactive({ type: 'stock' as ImportType, text: '', drafts: [] as ImportDraft[], incomplete: [] as number[] })
 </script>
 
@@ -15,13 +15,13 @@ import ImportRow from '../components/ImportRow.vue'
 import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
 import type { ImportEntry } from '../data/repository'
-import { buildPrompt, importTypes, parseReply, startingQuantity } from '../domain/claudeImport'
+import { buildPrompt, importTypes, parseReply, startingQuantity } from '../domain/aiImport'
 import { UserError } from '../domain/errors'
 import { parseQuantity, toInput } from '../domain/quantity'
 import { estimateTotal, formatPrice, parsePrice, toLines } from '../domain/shopping'
 import { goBack, paths } from '../router'
 
-const { products, shoppingItems, aisles, importEntries } = useStore()
+const { products, shoppingItems, aisles, profile, today, importEntries } = useStore()
 const { error, busy, run } = useAction()
 const { error: copyError, run: runCopy } = useAction()
 const copied = ref(false)
@@ -38,6 +38,8 @@ const prompt = computed(() =>
     aisles: aisles.value,
     products: products.value,
     lines: toLines(shoppingItems.value, products.value),
+    profile: profile.value,
+    today: today.value,
   }),
 )
 
@@ -139,11 +141,11 @@ async function save() {
 
 <template>
   <a class="back" :href="paths.shopping" @click.prevent="goBack(paths.shopping)">‹ Retour</a>
-  <h1>Importer depuis Claude</h1>
+  <h1>Importer depuis mon IA</h1>
 
   <template v-if="!reply">
     <section class="card" aria-labelledby="ask-title">
-      <h2 id="ask-title">1. Demander à Claude</h2>
+      <h2 id="ask-title">1. Demander à ton IA</h2>
       <label class="field">
         Ce que tu importes
         <select v-model="state.type" @change="copied = false">
@@ -153,7 +155,10 @@ async function save() {
       <button type="button" class="button" :disabled="busy" @click="copy">Copier la consigne</button>
       <p v-if="copied" class="text" role="status">Consigne copiée.</p>
       <p v-if="copyError" class="error" role="alert">{{ copyError }}</p>
-      <p class="help">Dans Claude, colle la consigne, {{ labels[state.type].send }}, envoie, puis copie sa réponse.</p>
+      <p class="help">Dans ton IA (ChatGPT, Claude, Gemini…), colle la consigne, {{ labels[state.type].send }}, envoie, puis copie sa réponse.</p>
+      <p v-if="state.type === 'week' || state.type === 'shopping'" class="help">
+        La consigne contient ton <a :href="paths.profile">profil</a>, avec tes aliments à éviter.
+      </p>
       <details>
         <summary>Voir la consigne</summary>
         <pre class="prompt">{{ prompt }}</pre>
@@ -164,7 +169,7 @@ async function save() {
       <h2>2. Coller sa réponse</h2>
       <button type="button" class="button secondary" :disabled="busy" @click="paste">Coller</button>
       <label class="field">
-        Réponse de Claude
+        Réponse de ton IA
         <textarea v-model="state.text" rows="4" autocomplete="off" spellcheck="false" @input="error = ''"></textarea>
       </label>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -173,7 +178,7 @@ async function save() {
   </template>
 
   <form v-else novalidate @submit.prevent="save">
-    <p class="help intro">Rien n’est encore enregistré. Claude peut se tromper : vérifie, et décoche ce que tu ne veux pas.</p>
+    <p class="help intro">Rien n’est encore enregistré. Une IA peut se tromper : vérifie, et décoche ce que tu ne veux pas.</p>
 
     <p v-if="reply.type === 'receipt' && reply.total !== null" class="text intro">
       Total du ticket : <strong>{{ formatPrice(reply.total) }}</strong><br />
@@ -182,7 +187,7 @@ async function save() {
     </p>
 
     <section v-if="reply.unread.length > 0" class="card" aria-labelledby="unread-title">
-      <h2 id="unread-title">Non reconnus par Claude</h2>
+      <h2 id="unread-title">Non reconnus par ton IA</h2>
       <ul class="notes">
         <li v-for="(note, index) in reply.unread" :key="index">{{ note }}</li>
       </ul>

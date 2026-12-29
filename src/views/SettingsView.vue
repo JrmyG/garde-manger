@@ -1,17 +1,32 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import AisleDialog from '../components/AisleDialog.vue'
+import DisplaySection from '../components/DisplaySection.vue'
 import BackupSection from '../components/BackupSection.vue'
 import { useStore } from '../composables/useStore'
+import { describeAvoid, describeHousehold, describeShoppingDay, emptyProfile } from '../domain/profile'
+import { paths } from '../router'
 import { version } from '../../package.json'
 
-const { aisles } = useStore()
+const { aisles, profile } = useStore()
+const me = computed(() => profile.value ?? emptyProfile)
 const aisleDialog = useTemplateRef('aisleDialog')
 </script>
 
 <template>
   <h1>Réglages</h1>
 
+  <section class="card" aria-labelledby="profile-title">
+    <h2 id="profile-title">Mon profil</h2>
+    <ul class="notes">
+      <li>Je cuisine pour : {{ describeHousehold(me.household) }}</li>
+      <li>À éviter : {{ describeAvoid(me.avoid) }}</li>
+      <li>Jour des courses : {{ describeShoppingDay(me.shoppingDay) }}</li>
+    </ul>
+    <a class="button secondary" :href="paths.profile">Modifier mon profil</a>
+  </section>
+
+  <DisplaySection />
   <BackupSection />
 
   <section class="card" aria-labelledby="aisles-title">

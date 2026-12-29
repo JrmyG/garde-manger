@@ -1,5 +1,21 @@
 # Courses + Garde-manger : version 1
 
+Utilisateurs visés et principes d'interface : `docs/personas.md`.
+
+## Profil et accueil
+- Au premier lancement, trois questions qu'on peut toutes passer : nombre de personnes, aliments à éviter, jour des courses.
+- « Pas répondu » n'est jamais confondu avec « rien à éviter » : sans réponse, la consigne demande à l'IA de poser la question.
+- Le profil se modifie dans Réglages, avec un texte libre : goûts, budget, temps de cuisine, objectifs.
+- Période proposée : sept jours à partir des prochaines courses, aujourd'hui compris. Sans jour fixe, à partir de demain.
+- Les aliments à éviter vont dans les consignes « repas » et « liste de courses » seulement, pas avec les photos ni le ticket.
+- L'app ne contrôle pas les allergies : elle le rappelle dans l'aperçu des recettes.
+- Une sauvegarde sans profil laisse celui du téléphone en place.
+
+## Affichage
+- Taille du texte (normal, grand, très grand), contraste renforcé, emojis affichés ou masqués. Réglages propres au téléphone, absents de la sauvegarde.
+- « Texte plus grand » est proposé dès la première question.
+- Un emoji ou une couleur accompagne toujours un mot ou une coche, et les lecteurs d'écran ignorent les emojis.
+
 ## Garde-manger
 - Ajout manuel d'un produit : nom, unité, rayon facultatif, seuil « presque épuisé ».
 - Un produit contient des lots : une quantité et une date de péremption facultative (un jour, sans heure).
@@ -13,13 +29,13 @@
 - Prix facultatif par article et total estimé, recalculé à chaque changement. L'app indique combien d'articles n'ont pas de prix.
 
 ## Repas
-- Afficher le planning et les recettes de la semaine importés depuis Claude, même hors ligne.
+- Afficher le planning et les recettes de la semaine importés depuis une IA, même hors ligne.
 - « J'ai cuisiné » propose de retirer les ingrédients du stock, après vérification, puis marque le repas comme cuisiné.
 - Un seul repas par créneau (jour + midi ou soir) : en importer un autre le remplace. Une recette du même nom est mise à jour.
 - Les recettes importées restent dans « Mes recettes » jusqu'à leur suppression. Un repas garde son titre si sa recette est supprimée.
 
-## Import depuis Claude
-- L'app fournit une consigne à envoyer à Claude ; sa réponse, en JSON, se colle dans l'app.
+## Import depuis une IA
+- Même consigne pour toutes les IA (ChatGPT, Claude, Gemini…), à envoyer soi-même ; sa réponse, en JSON, se colle dans l'app.
 - Quatre usages : photos des placards (surtout au départ), liste de courses, ticket de caisse, repas de la semaine.
 - Un aperçu à corriger précède toujours l'enregistrement. Une quantité inconnue doit être complétée ou l'article retiré.
 - Photos : la quantité vue remplace celle du stock ; un produit inconnu est créé.
@@ -32,7 +48,7 @@
 
 ## Données
 - Stockées sur le téléphone (IndexedDB), utilisables hors ligne.
-- Export et import dès la version 1. L'export se partage vers Google Drive et peut être lu par Claude pour proposer des repas.
+- Export et import dès la version 1. L'export se partage vers Google Drive et peut être lu par une IA pour proposer des repas.
 
 ## Règles métier
 - Unités : pièce, g, kg, ml, cl, L. Conversion automatique entre g et kg, et entre ml, cl et L : à la saisie, dans les recettes et au changement d'unité d'un produit.
@@ -51,7 +67,7 @@
 - L'import remplace toutes les données, après aperçu et confirmation. Un fichier invalide ne modifie rien.
 
 ## Hors périmètre de la version 1
-Scan de code-barres, notifications, synchronisation entre appareils, comptes utilisateurs, sauvegarde Drive automatique, appel direct de Claude par l'app (clé API).
+Scan de code-barres, notifications, synchronisation entre appareils, comptes utilisateurs, sauvegarde Drive automatique, appel direct d'une IA par l'app (clé API).
 
 Écarté : cartes de fidélité (utiles dans tous les magasins, donc plutôt Google Wallet ou une app séparée) ; promotions en direct (pas de source gratuite et fiable connue).
 

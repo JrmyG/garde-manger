@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useStore } from '../composables/useStore'
-import type { ImportedWeek } from '../domain/claudeImport'
+import type { ImportedWeek } from '../domain/aiImport'
 import { formatWeekday } from '../domain/dates'
 import { formatIngredient, mealId, momentLabels } from '../domain/meals'
 
 const props = defineProps<{ week: ImportedWeek }>()
-const { meals } = useStore()
+const { meals, profile } = useStore()
+const allergies = computed(() => profile.value?.avoid?.allergies.join(', ') ?? '')
 
 const planned = computed(() =>
   [...props.week.meals]
@@ -37,6 +38,9 @@ const planned = computed(() =>
 
   <section v-if="week.recipes.length > 0" class="aisle">
     <h2>Recettes ({{ week.recipes.length }})</h2>
+    <p v-if="allergies" class="warning-note">
+      <strong>Vérifie chaque recette : {{ allergies }}.</strong> Une IA peut se tromper, et l’app ne contrôle pas les allergies.
+    </p>
     <details v-for="(recipe, index) in week.recipes" :key="index">
       <summary>{{ recipe.name }}</summary>
       <ul class="notes">

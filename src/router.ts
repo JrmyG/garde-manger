@@ -4,7 +4,8 @@ export type Tab = 'shopping' | 'pantry' | 'meals' | 'settings'
 
 // `id: null` : création d'un produit.
 export type Route =
-  | { name: Tab | 'putAway' | 'stocktake' | 'import' }
+  | { name: Tab | 'putAway' | 'stocktake' | 'import' | 'profile' }
+  | { name: 'welcome'; step: number }
   | { name: 'product'; id: string | null }
   | { name: 'recipe'; id: string; mealId: string | null }
 
@@ -17,10 +18,19 @@ export const paths = {
   putAway: '#/courses/ranger',
   stocktake: '#/garde-manger/point',
   import: '#/importer',
-} satisfies Record<Tab | 'putAway' | 'stocktake' | 'import', string>
+  profile: '#/reglages/profil',
+} satisfies Record<Tab | 'putAway' | 'stocktake' | 'import' | 'profile', string>
 
 const PRODUCT_PREFIX = `${paths.pantry}/produit/`
 const NEW_PRODUCT = 'nouveau'
+
+/** Questions du premier lancement. Une adresse par question : Retour revient à la précédente. */
+export const WELCOME_STEPS = 3
+const WELCOME_PREFIX = '#/bienvenue/'
+
+export function welcomePath(step: number): string {
+  return WELCOME_PREFIX + step
+}
 
 const RECIPE_PREFIX = `${paths.meals}/recette/`
 
@@ -44,6 +54,11 @@ export function parseRoute(hash: string): Route {
     const [id = '', mealId = null] = path.slice(RECIPE_PREFIX.length).split('/')
     return { name: 'recipe', id, mealId }
   }
+  if (path.startsWith(WELCOME_PREFIX)) {
+    const step = Number(path.slice(WELCOME_PREFIX.length))
+    return { name: 'welcome', step: Number.isInteger(step) && step >= 1 && step <= WELCOME_STEPS ? step : 1 }
+  }
+  if (path === paths.profile) return { name: 'profile' }
   if (path === paths.meals) return { name: 'meals' }
   if (path === paths.pantry) return { name: 'pantry' }
   if (path === paths.settings) return { name: 'settings' }

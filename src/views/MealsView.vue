@@ -15,7 +15,7 @@ const sortedRecipes = computed(() => [...recipes.value].sort((a, b) => a.name.lo
   <h1>Repas</h1>
 
   <p v-if="days.upcoming.length === 0" class="empty">
-    Aucun repas prévu. Importe ta semaine depuis Claude, avec le choix «&nbsp;Repas de la semaine&nbsp;».
+    Aucun repas prévu. Importe ta semaine depuis ton IA, avec le choix «&nbsp;Repas de la semaine&nbsp;».
   </p>
   <MealDayCard v-for="day in days.upcoming" :key="day.day" :day="day" />
 
@@ -36,6 +36,6 @@ const sortedRecipes = computed(() => [...recipes.value].sort((a, b) => a.name.lo
   </details>
 
   <div class="actions">
-    <a class="button" :href="paths.import">Importer depuis Claude</a>
+    <a class="button" :href="paths.import">Importer depuis mon IA</a>
   </div>
 </template>
