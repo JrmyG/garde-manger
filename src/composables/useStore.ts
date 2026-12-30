@@ -14,7 +14,7 @@ const meals = shallowRef<Meal[]>([])
 /** null : les questions d'accueil n'ont pas encore été vues. */
 const profile = shallowRef<Profile | null>(null)
 const today = ref(toDay(new Date()))
-const status = ref<'loading' | 'ready' | 'failed' | 'outdated'>('loading')
+const status = ref<'loading' | 'blocked' | 'ready' | 'failed' | 'outdated' | 'closed'>('loading')
 
 let db: Database
 
@@ -32,8 +32,10 @@ async function refresh() {
 /** À appeler une fois, au démarrage. */
 async function start() {
   try {
-    db = await openDatabase(undefined, () => {
-      status.value = 'outdated'
+    db = await openDatabase(undefined, {
+      onOutdated: () => (status.value = 'outdated'),
+      onBlocked: () => (status.value = 'blocked'),
+      onClosed: () => (status.value = 'closed'),
     })
     await refresh()
     status.value = 'ready'

@@ -5,6 +5,7 @@ import { useBackup } from '../composables/useBackup'
 import { useStore } from '../composables/useStore'
 import { parseBackup, type AppData, type Backup } from '../domain/backup'
 import { formatDay, toDay } from '../domain/dates'
+import { UserError } from '../domain/errors'
 
 const { products, shoppingItems, aisles, recipes, meals, profile, replaceAll } = useStore()
 const { canShare, download, markSaved } = useBackup()
@@ -37,7 +38,14 @@ async function choose(event: Event) {
   if (!file) return
   message.value = ''
   const valid = await run(async () => {
-    backup.value = parseBackup(await file.text())
+    let text: string
+    try {
+      text = await file.text()
+    } catch {
+      // Fichier choisi dans Drive sans réseau, ou supprimé entre-temps.
+      throw new UserError('Impossible de lire ce fichier. S’il est dans Drive, vérifie ta connexion, puis choisis-le de nouveau.')
+    }
+    backup.value = parseBackup(text)
   })
   // Vidé pour pouvoir choisir de nouveau le même fichier.
   input.value = ''

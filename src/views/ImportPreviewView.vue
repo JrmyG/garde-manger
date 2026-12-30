@@ -10,7 +10,7 @@ import type { ImportType } from '../domain/aiImport'
 import { UserError } from '../domain/errors'
 import { parseQuantity } from '../domain/quantity'
 import { estimateTotal, formatPrice, parsePrice } from '../domain/shopping'
-import { goBack, paths } from '../router'
+import { goBack, leaveFlow, paths } from '../router'
 
 const { importEntries } = useStore()
 const { reply, state, reset } = useImport()
@@ -45,7 +45,7 @@ function toEntry(draft: ImportDraft, type: ImportType): ImportEntry {
 
 function abandon() {
   reset()
-  location.replace(paths.import)
+  return leaveFlow(paths.import, paths.import)
 }
 
 async function save() {
@@ -57,7 +57,7 @@ async function save() {
   })
   if (!saved) return
   reset()
-  location.replace({ stock: paths.pantry, receipt: paths.pantry, shopping: paths.shopping, week: paths.meals }[type])
+  await leaveFlow(paths.import, { stock: paths.pantry, receipt: paths.pantry, shopping: paths.shopping, week: paths.meals }[type])
 }
 </script>
 

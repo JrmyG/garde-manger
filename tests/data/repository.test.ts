@@ -42,7 +42,7 @@ describe('saveProduct', () => {
 
   it('refuse un doublon ou un nom vide sans rien écrire', async () => {
     await saveProduct(db, null, milk)
-    await expect(saveProduct(db, null, { ...milk, name: ' LAIT ', aisle: { newName: 'Bio' } })).rejects.toThrow('existe déjà')
+    await expect(saveProduct(db, null, { ...milk, name: ' LAIT ', aisle: { newName: 'Bio' } })).rejects.toThrow('déjà dans ton placard')
     await expect(saveProduct(db, null, { ...milk, name: ' ' })).rejects.toThrow('nom')
     await onlyProduct()
     expect((await loadAll(db)).aisles).toHaveLength(8)
@@ -67,7 +67,7 @@ describe('saveProduct', () => {
   it('refuse un changement d’unité qui ramènerait un lot à zéro', async () => {
     await saveProduct(db, null, { ...milk, unit: 'ml' }, { quantity: 0.4, expiresOn: null })
     const before = await onlyProduct()
-    await expect(saveProduct(db, before.id, { ...milk, unit: 'l' })).rejects.toThrow('trop petit')
+    await expect(saveProduct(db, before.id, { ...milk, unit: 'l' })).rejects.toThrow('trop peu')
     expect(await onlyProduct()).toEqual(before)
   })
 

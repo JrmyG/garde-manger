@@ -62,6 +62,7 @@ Utilisateurs visés et principes d'interface : `docs/personas.md`.
 ## Import depuis une IA
 - Quatre choix, puis trois étapes : copier le message, l'envoyer à son IA, coller la réponse. Retour ramène à l'étape précédente.
 - Coller le message lui-même au lieu de la réponse est refusé avec une explication.
+- Après l'enregistrement ou l'abandon, le bouton Retour d'Android ne repasse pas par les étapes finies.
 - Même consigne pour toutes les IA (ChatGPT, Claude, Gemini…), à envoyer soi-même ; sa réponse, en JSON, se colle dans l'app.
 - Quatre usages : photos des placards (surtout au départ), liste de courses, ticket de caisse, repas de la semaine.
 - Un aperçu à corriger précède toujours l'enregistrement. Une quantité inconnue doit être complétée ou l'article retiré.
