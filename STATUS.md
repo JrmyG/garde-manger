@@ -1,6 +1,6 @@
 Objectif: gérer mes courses et mon garde-manger depuis mon téléphone, même hors ligne
-État: en cours, 0.7.0 en ligne ; étape 9b (écran « Aujourd'hui », onglets, emojis) validée sur Android, 0.10.0 dans `develop`
-Prochaine étape: faire valider par Jérémy la liste des recettes du carnet, puis coder la 9c (recettes sans IA)
+État: en cours, 0.7.0 en ligne ; étape 9c (carnet de 32 recettes, saisie, planning sans IA) codée en 0.11.0, à tester sur Android
+Prochaine étape: tester la 9c sur Android, puis coder la 9d (écrans simplifiés)
 Décisions:
 - 2026-12-27 : PWA Vue + TypeScript sans serveur, car un seul utilisateur et hébergement gratuit sur GitHub Pages
 - 2026-12-27 : suggestion plutôt qu'ajout automatique aux courses, pour garder la main sur la liste

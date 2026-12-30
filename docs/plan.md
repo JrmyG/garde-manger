@@ -99,7 +99,10 @@ Quatre onglets en bas : **Aujourd'hui** (accueil), **Courses**, **Repas**, **Pla
 | `#/aujourdhui` | Repas à venir, produits à finir, courses, repas à prévoir |
 | `#/courses` | Ajout rapide avec produits connus proposés, liste par rayon, section « À racheter ? », boutons « Ranger (n) » et « Importer », total estimé en bas |
 | `#/importer` | Choix (placards, courses, ticket, semaine), copier la consigne, coller la réponse, aperçu à corriger, confirmer |
-| `#/repas` | Plat du jour, planning, recettes, « J'ai cuisiné » |
+| `#/repas` | Planning, accès aux recettes et à l'import |
+| `#/repas/recettes` (et `/a-finir`) | Carnet et recettes de l'utilisateur, triés d'après le placard |
+| `#/repas/recette/:id` | Portions, ingrédients manquants, étapes, prévoir, « J'ai cuisiné » |
+| `#/repas/modifier/:id` (ou `nouvelle`) | Saisie d'une recette, ou copie d'une recette du carnet |
 | `#/courses/ranger` | Pour chaque article coché : quantité, date facultative, seuil si produit nouveau ; choix « ranger » ou « retirer seulement » |
 | `#/garde-manger` | Recherche, produits triés par péremption la plus proche, badges « périmé », « Dans 2 jours » (3 jours ou moins), « presque épuisé », bouton « − » pour les pièces |
 | `#/garde-manger/produit/:id` (ou `nouveau`) | Fiche, lots, consommer, ajouter un lot, supprimer |

@@ -32,4 +32,6 @@ L'adresse Wi-Fi du PC ne suffit pas : hors `localhost` et HTTPS, le navigateur b
 - Dépôt public : aucune sauvegarde réelle ni donnée personnelle.
 - Tailles en `rem` dans `src/style.css` : le réglage « Taille du texte » agrandit la racine. Vérifier chaque écran en « Très grand » à 375 px.
 - Nouveau champ enregistré : l'ajouter aussi à `parseBackup` (`src/domain/backup.ts`), sinon l'import le perd. Les anciennes sauvegardes doivent rester lisibles.
+- Carnet (`src/domain/cookbook.ts`) : ne jamais renommer un identifiant publié, les repas et sauvegardes le gardent.
+- Tout ingrédient du carnet a sa fiche dans `src/domain/ingredients.ts` : les allergènes en sont déduits, un oubli serait dangereux.
 - Essais automatiques : Chrome avec un profil temporaire (`--user-data-dir`). Le navigateur intégré de Claude contient les essais de Jérémy, ne pas y toucher.

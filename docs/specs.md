@@ -9,7 +9,7 @@ Utilisateurs visés et principes d'interface : `docs/personas.md`.
 - Objectifs : plusieurs choix possibles (santé et forme, quotidien) ou texte libre. Ils ne vont que dans la consigne « repas ». Les allergies passent avant, un objectif de santé ne devient pas un régime strict et ne réduit pas les portions des enfants.
 - Période proposée : sept jours à partir des prochaines courses, aujourd'hui compris. Sans jour fixe, à partir de demain.
 - Les aliments à éviter vont dans les consignes « repas » et « liste de courses » seulement, pas avec les photos ni le ticket.
-- L'app ne contrôle pas les allergies : elle le rappelle dans l'aperçu des recettes.
+- L'app signale les ingrédients évités qu'elle reconnaît. Elle ne garantit jamais une recette, et le dit.
 - Une sauvegarde sans profil laisse celui du téléphone en place.
 
 ## Affichage
@@ -23,6 +23,7 @@ Utilisateurs visés et principes d'interface : `docs/personas.md`.
 - Avant 15 h, le repas du midi d'abord ; ensuite, celui du soir. Ce que demande un repas de demain s'affiche dès la veille.
 - « À manger vite » : date dans les 3 jours. Un produit périmé est à part, sous « Date dépassée ».
 - Courses : nombre d'articles, produits à racheter, « Ranger » quand tout est coché.
+- « Que cuisiner avec ? » s'affiche si une recette permise utilise un produit à finir vite.
 - Rien dans l'app : trois façons de commencer (liste, placard, repas).
 
 ## Placard (le garde-manger)
@@ -42,7 +43,17 @@ Utilisateurs visés et principes d'interface : `docs/personas.md`.
 - Afficher le planning et les recettes de la semaine importés depuis une IA, même hors ligne.
 - « J'ai cuisiné » propose de retirer les ingrédients du stock, après vérification, puis marque le repas comme cuisiné.
 - Un seul repas par créneau (jour + midi ou soir) : en importer un autre le remplace. Une recette du même nom est mise à jour.
-- Les recettes importées restent dans « Mes recettes » jusqu'à leur suppression. Un repas garde son titre si sa recette est supprimée.
+- « Prévoir ce repas » : jour (14 prochains) et moment. Un repas prévu se retire depuis sa fiche.
+- Les recettes importées ou saisies restent dans « Mes recettes » jusqu'à leur suppression. Un repas garde son titre si sa recette est supprimée.
+
+## Carnet de recettes
+- 32 recettes écrites pour l'app, disponibles hors ligne et sans IA. Une recette du carnet ne se modifie pas : on enregistre une copie.
+- Quantités adaptées au foyer (une portion par personne, enfants compris), modifiables sur la fiche. Une recette importée ou saisie garde son nombre de personnes.
+- Tri d'après le placard : faisable, 1 ou 2 ingrédients manquants, puis le reste. Les produits à finir vite passent devant. Un lot périmé ne compte pas.
+- Sel, huile et épices sont supposés présents. Entre pièces et poids, en avoir suffit, car rien ne se convertit.
+- « Ajouter ce qui manque à ma liste » ne modifie jamais un article déjà présent.
+- Allergies et régimes : une recette du carnet qui contient un ingrédient évité est masquée. Ce qui dépend de la marque reste visible, avec « Lis l'étiquette ». Les recettes de l'utilisateur ne sont pas masquées, mais signalées.
+- Ce que l'app ne sait pas vérifier (texte libre, halal, casher, peu salé, peu sucré) est dit à l'écran.
 
 ## Import depuis une IA
 - Même consigne pour toutes les IA (ChatGPT, Claude, Gemini…), à envoyer soi-même ; sa réponse, en JSON, se colle dans l'app.
