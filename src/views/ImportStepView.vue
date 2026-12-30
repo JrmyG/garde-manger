@@ -60,8 +60,8 @@ async function check() {
 
 <template>
   <a class="back" :href="paths.import" @click.prevent="goBack(paths.import)">‹ Retour</a>
-  <h1>{{ importLabels[type].choice }}</h1>
-  <p class="help intro">Étape {{ step }} sur {{ IMPORT_STEPS }}</p>
+  <!-- L'étape est dans le titre : c'est lui qu'un lecteur d'écran lit à chaque changement. -->
+  <h1><span class="kicker">Étape {{ step }} sur {{ IMPORT_STEPS }}</span> {{ importLabels[type].choice }}</h1>
 
   <section v-if="step === 1" class="card">
     <p class="text">L’app a préparé un message pour ton IA. Copie-le.</p>

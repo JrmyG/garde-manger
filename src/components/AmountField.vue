@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { stepQuantity, unitNames } from '../domain/quantity'
 import type { Unit } from '../domain/types'
 
@@ -7,7 +8,14 @@ defineProps<{ label: string; units: readonly Unit[] }>()
 const quantity = defineModel<string>('quantity', { required: true })
 const unit = defineModel<Unit>('unit', { required: true })
 
-const change = (direction: 1 | -1) => (quantity.value = stepQuantity(quantity.value, unit.value, direction))
+// Un lecteur d'écran ne dit rien quand un champ change tout seul : on annonce la nouvelle valeur.
+const announced = ref('')
+function change(direction: 1 | -1) {
+  // Variable locale : `quantity.value` garde l'ancienne valeur jusqu'à la mise à jour du parent.
+  const next = stepQuantity(quantity.value, unit.value, direction)
+  quantity.value = next
+  announced.value = `${next} ${unitNames[unit.value]}`
+}
 </script>
 
 <template>
@@ -22,5 +30,6 @@ const change = (direction: 1 | -1) => (quantity.value = stepQuantity(quantity.va
       </select>
       <span v-else>{{ unitNames[unit] }}</span>
     </div>
+    <span class="visually-hidden" role="status">{{ announced }}</span>
   </div>
 </template>
