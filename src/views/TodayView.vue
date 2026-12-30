@@ -7,6 +7,9 @@ import { useStore } from '../composables/useStore'
 import { formatWeekday } from '../domain/dates'
 import { foodEmoji } from '../domain/emojis'
 import { momentLabels } from '../domain/meals'
+import { cookbook } from '../domain/cookbook'
+import { isExcluded } from '../domain/recipeSafety'
+import { matchRecipes } from '../domain/recipeStock'
 import { suggestRestock, toLines } from '../domain/shopping'
 import { isShoppingDay, needsPlanning, notesForTomorrow, pickMeals, shoppingTitle, watchExpiry } from '../domain/today'
 import { paths, productPath, recipePath } from '../router'
@@ -25,10 +28,16 @@ const planning = computed(() => needsPlanning(meals.value, today.value))
 const expiry = computed(() => {
   const { soon, expired } = watchExpiry(products.value, today.value)
   return [
-    { title: 'À manger vite', icon: '⏰', products: soon },
-    { title: 'Date dépassée', icon: '⚠️', products: expired },
+    { title: 'À manger vite', icon: '⏰', products: soon, cook: canCookSoon.value },
+    { title: 'Date dépassée', icon: '⚠️', products: expired, cook: false },
   ].filter((group) => group.products.length > 0)
 })
+
+const canCookSoon = computed(() =>
+  matchRecipes([...recipes.value, ...cookbook], products.value, today.value).some(
+    ({ recipe, uses }) => uses.length > 0 && !isExcluded(recipe.ingredients, profile.value?.avoid ?? null),
+  ),
+)
 
 const shoppingDay = computed(() => profile.value?.shoppingDay ?? null)
 const toBuy = computed(() => shoppingItems.value.filter(({ checked }) => !checked).length)
@@ -76,8 +85,8 @@ const listNames = (list: { name: string }[]) =>
     </section>
     <section class="card">
       <h2><AppEmoji icon="🍳" />Prévoir mes repas</h2>
-      <p class="text">Avec une IA comme ChatGPT, Claude ou Gemini.</p>
-      <a class="button secondary" :href="paths.importWeek">Demander à mon IA</a>
+      <p class="text">Choisis dans le carnet de recettes, avec ou sans IA.</p>
+      <a class="button secondary" :href="paths.cookbook">Voir les recettes</a>
     </section>
   </template>
 
@@ -122,6 +131,7 @@ const listNames = (list: { name: string }[]) =>
           <a v-if="group.products.length > MAX_PRODUCTS" class="more-link" :href="paths.pantry">
             Voir les {{ group.products.length - MAX_PRODUCTS }} autres
           </a>
+          <a v-if="group.cook" class="button secondary spaced" :href="paths.cookbookSoon">Que cuisiner avec ?</a>
         </div>
       </template>
 
@@ -138,6 +148,7 @@ const listNames = (list: { name: string }[]) =>
       <template v-else>
         <h2><AppEmoji icon="🍳" />Prochains repas</h2>
         <p class="text">Rien de prévu à partir de demain.</p>
+        <a class="button secondary" :href="paths.cookbook">Voir les recettes</a>
         <a class="button secondary" :href="paths.importWeek">Demander à mon IA</a>
       </template>
     </section>

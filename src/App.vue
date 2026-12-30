@@ -4,12 +4,14 @@ import { useAppUpdate } from './composables/useAppUpdate'
 import { useBackup } from './composables/useBackup'
 import { useStore } from './composables/useStore'
 import { paths, useRoute, type Route, type Tab } from './router'
+import CookbookView from './views/CookbookView.vue'
 import ImportView from './views/ImportView.vue'
 import MealsView from './views/MealsView.vue'
 import PantryView from './views/PantryView.vue'
 import ProfileView from './views/ProfileView.vue'
 import ProductView from './views/ProductView.vue'
 import PutAwayView from './views/PutAwayView.vue'
+import RecipeEditView from './views/RecipeEditView.vue'
 import RecipeView from './views/RecipeView.vue'
 import SettingsView from './views/SettingsView.vue'
 import ShoppingView from './views/ShoppingView.vue'
@@ -43,6 +45,9 @@ const tabOf: Record<Route['name'], Tab | null> = {
   stocktake: 'pantry',
   meals: 'meals',
   recipe: 'meals',
+  recipeEdit: 'meals',
+  cookbook: 'meals',
+  cookbookSoon: 'meals',
   settings: null,
   profile: null,
   // Une fois les questions passées, leur adresse ramène à l'accueil.
@@ -94,6 +99,12 @@ start()
       <StocktakeView v-else-if="route.name === 'stocktake'" />
       <MealsView v-else-if="route.name === 'meals'" />
       <RecipeView v-else-if="route.name === 'recipe'" :id="route.id" :key="route.id" :meal-id="route.mealId" />
+      <RecipeEditView v-else-if="route.name === 'recipeEdit'" :id="route.id" :key="route.id ?? ''" />
+      <CookbookView
+        v-else-if="route.name === 'cookbook' || route.name === 'cookbookSoon'"
+        :key="route.name"
+        :soon="route.name === 'cookbookSoon'"
+      />
       <ProfileView v-else-if="route.name === 'profile'" />
       <SettingsView v-else />
     </template>
