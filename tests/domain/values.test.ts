@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { defaultAisles, suggestAisle } from '../../src/domain/aisles'
 import { daysBetween, toDay } from '../../src/domain/dates'
-import { compatibleUnits, convertQuantity, formatQuantity, parseQuantity, toInput } from '../../src/domain/quantity'
+import { compatibleUnits, convertQuantity, formatQuantity, parseQuantity, stepQuantity, toInput } from '../../src/domain/quantity'
 import { normalizeName } from '../../src/domain/text'
+
+it.each([
+  ['2', 'piece', 1, '3'], ['0', 'piece', -1, '0'], ['', 'piece', 1, '1'], ['abc', 'g', 1, '50'], ['1,5', 'l', 1, '2'], ['0,2', 'kg', -1, '0'],
+] as const)('« %s » %s, appui %i → %s', (input, unit, direction, expected) => expect(stepQuantity(input, unit, direction)).toBe(expected))
 
 describe('parseQuantity', () => {
   it.each([

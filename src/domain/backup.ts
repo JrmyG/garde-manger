@@ -1,10 +1,18 @@
+import { isCookbookId } from './cookbook'
 import { daysBetween, isDay, toDay } from './dates'
 import { UserError } from './errors'
-import { units, type Aisle, type Lot, type Product, type ShoppingItem } from './types'
+import { mealId, moments } from './meals'
+import {
+  units, type Aisle, type Ingredient, type Lot, type Meal, type Product, type Profile, type Recipe, type ShoppingItem,
+} from './types'
 
 const APP = 'garde-manger'
-/** Version du fichier, indépendante de celle de la base. À augmenter si son contenu change de forme. */
-const FORMAT_VERSION = 1
+/**
+ * Version du fichier, indépendante de celle de la base. À augmenter si son contenu change de forme :
+ * une ancienne app refuse alors le fichier, au lieu de perdre ce qu'elle ne connaît pas.
+ * 2 : ajoute recettes et repas. 3 : ajoute le profil.
+ */
+const FORMAT_VERSION = 3
 const REMINDER_DAYS = 7
 /** Pas de rappel « jamais sauvegardé » pour quelques produits d'essai. */
 const REMINDER_MIN_PRODUCTS = 5
@@ -13,6 +21,9 @@ export interface AppData {
   products: Product[]
   shoppingItems: ShoppingItem[]
   aisles: Aisle[]
+  recipes: Recipe[]
+  meals: Meal[]
+  profile: Profile | null
 }
 
 export interface Backup extends AppData {
@@ -20,7 +31,8 @@ export interface Backup extends AppData {
   exportedAt: string
 }
 
-export function serializeBackup({ products, shoppingItems, aisles }: AppData, now: Date): string {
+export function serializeBackup(data: AppData, now: Date): string {
+  const { products, shoppingItems, aisles, recipes, meals, profile } = data
   const content = {
     app: APP,
     formatVersion: FORMAT_VERSION,
@@ -28,6 +40,9 @@ export function serializeBackup({ products, shoppingItems, aisles }: AppData, no
     products,
     shoppingItems,
     aisles,
+    recipes,
+    meals,
+    profile,
   }
   return JSON.stringify(content, null, 2)
 }
@@ -60,10 +75,11 @@ export function parseBackup(text: string): Backup {
   if (!isRecord(content) || content.app !== APP) {
     throw new UserError('Ce fichier n’est pas une sauvegarde de Garde-manger.')
   }
-  if (typeof content.formatVersion === 'number' && content.formatVersion > FORMAT_VERSION) {
+  const version = content.formatVersion
+  if (typeof version === 'number' && version > FORMAT_VERSION) {
     throw new UserError('Cette sauvegarde vient d’une version plus récente. Mets d’abord l’app à jour.')
   }
-  if (content.formatVersion !== FORMAT_VERSION) damaged('version')
+  if (version !== 1 && version !== 2 && version !== 3) damaged('version')
 
   const exportedAt = readText(content.exportedAt, 'date de sauvegarde')
   if (Number.isNaN(Date.parse(exportedAt))) damaged('date de sauvegarde')
@@ -75,7 +91,12 @@ export function parseBackup(text: string): Backup {
   const shoppingItems = readList(content.shoppingItems, 'courses', (value) =>
     readShoppingItem(value, aisleIds, productIds),
   )
-  return { exportedAt, products, shoppingItems, aisles }
+  // Les sauvegardes de version 1 datent d'avant les recettes.
+  const recipes = version === 1 ? [] : readList(content.recipes, 'recettes', readRecipe)
+  const recipeIds = new Set(recipes.map(({ id }) => id))
+  const meals = version === 1 ? [] : readList(content.meals, 'repas', (value) => readMeal(value, recipeIds))
+  const profile = version < 3 || content.profile === null ? null : readProfile(content.profile)
+  return { exportedAt, products, shoppingItems, aisles, recipes, meals, profile }
 }
 
 // JSON.parse peut renvoyer n'importe quoi. `unknown` oblige à vérifier chaque valeur avant de
@@ -185,4 +206,82 @@ function readShoppingItem(value: unknown, aisleIds: Set<string>, productIds: Set
     unit: readUnit(item.unit, where),
     aisleId: readAisleId(item.aisleId, aisleIds),
   }
+}
+
+function readRecipe(value: unknown): Recipe {
+  const recipe = readRecord(value, 'recettes')
+  const name = readText(recipe.name, 'recettes')
+  const where = `recette « ${name} »`
+  if (!Array.isArray(recipe.ingredients) || !Array.isArray(recipe.steps)) damaged(where)
+  return {
+    id: readText(recipe.id, where),
+    name,
+    servings: readPositive(recipe.servings, where),
+    ingredients: recipe.ingredients.map((ingredient) => readIngredient(ingredient, where)),
+    steps: recipe.steps.map((step) => readText(step, where)),
+  }
+}
+
+function readIngredient(value: unknown, where: string): Ingredient {
+  const ingredient = readRecord(value, where)
+  return {
+    name: readText(ingredient.name, where),
+    quantity: ingredient.quantity === null ? null : readPositive(ingredient.quantity, where),
+    unit: readUnit(ingredient.unit, where),
+  }
+}
+
+function readMeal(value: unknown, recipeIds: Set<string>): Meal {
+  const where = 'repas'
+  const meal = readRecord(value, where)
+  const day = readDay(meal.day, where) ?? damaged(where)
+  const moment = moments.find((known) => known === meal.moment) ?? damaged(where)
+  if (typeof meal.cooked !== 'boolean') damaged(where)
+  return {
+    id: mealId(day, moment),
+    day,
+    moment,
+    title: readText(meal.title, where),
+    // Une recette disparue n'empêche pas l'import : le repas garde son titre.
+    // Celles du carnet sont dans l'app, pas dans la sauvegarde.
+    recipeId:
+      typeof meal.recipeId === 'string' && (recipeIds.has(meal.recipeId) || isCookbookId(meal.recipeId)) ? meal.recipeId : null,
+    note: meal.note === null ? null : readText(meal.note, where),
+    cooked: meal.cooked,
+  }
+}
+
+function readProfile(value: unknown): Profile {
+  const where = 'profil'
+  const profile = readRecord(value, where)
+  const { shoppingDay, preferences } = profile
+  if (typeof preferences !== 'string') damaged(where)
+  const isWeekday = typeof shoppingDay === 'number' && Number.isInteger(shoppingDay) && shoppingDay >= 0 && shoppingDay <= 6
+  if (shoppingDay !== null && shoppingDay !== 'varies' && !isWeekday) damaged(where)
+  return {
+    household: profile.household === null ? null : readHousehold(profile.household, where),
+    avoid: profile.avoid === null ? null : readAvoid(profile.avoid, where),
+    // Absent des toutes premières sauvegardes de version 3.
+    goals: profile.goals == null ? null : readTexts(profile.goals, where),
+    shoppingDay,
+    preferences,
+  }
+}
+
+function readHousehold(value: unknown, where: string) {
+  const household = readRecord(value, where)
+  const adults = readPositive(household.adults, where)
+  const children = readNumber(household.children, where)
+  if (!Number.isInteger(adults) || !Number.isInteger(children)) damaged(where)
+  return { adults, children }
+}
+
+function readAvoid(value: unknown, where: string) {
+  const avoid = readRecord(value, where)
+  // Une allergie illisible refuse tout le fichier : mieux vaut un échec visible qu'un oubli.
+  return { allergies: readTexts(avoid.allergies, where), diets: readTexts(avoid.diets, where) }
+}
+
+function readTexts(value: unknown, where: string): string[] {
+  return Array.isArray(value) ? value.map((text) => readText(text, where)) : damaged(where)
 }

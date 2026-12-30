@@ -6,7 +6,7 @@ import { useStore } from './useStore'
 // localStorage suffit pour une seule date. Si elle se perd, l'app rappelle trop tôt : sans danger.
 const STORAGE_KEY = 'garde-manger-last-backup'
 
-const { products, shoppingItems, aisles, today } = useStore()
+const { products, shoppingItems, aisles, recipes, meals, profile, today } = useStore()
 const lastBackup = ref(localStorage.getItem(STORAGE_KEY))
 const postponed = ref(false)
 
@@ -20,7 +20,14 @@ function markSaved(date: string) {
 }
 
 function createFile(now: Date): File {
-  const data = { products: products.value, shoppingItems: shoppingItems.value, aisles: aisles.value }
+  const data = {
+    products: products.value,
+    shoppingItems: shoppingItems.value,
+    aisles: aisles.value,
+    recipes: recipes.value,
+    meals: meals.value,
+    profile: profile.value,
+  }
   return new File([serializeBackup(data, now)], backupFileName(now), { type: 'text/plain' })
 }
 
@@ -36,7 +43,7 @@ async function share(): Promise<void> {
   } catch (cause) {
     if (cause instanceof DOMException && cause.name === 'AbortError') return
     console.error(cause)
-    throw new UserError('Le partage n’a pas marché. Utilise « Télécharger ».')
+    throw new UserError('Le partage n’a pas marché. Ouvre « Plus de détails », puis « Télécharger le fichier ».')
   }
   markSaved(now.toISOString())
 }

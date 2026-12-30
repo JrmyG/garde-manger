@@ -30,5 +30,10 @@ L'adresse Wi-Fi du PC ne suffit pas : hors `localhost` et HTTPS, le navigateur b
 - Schéma de base publié : ne plus modifier son bloc dans `src/data/db.ts`, en ajouter un et le tester depuis l'ancienne version.
 - Le jour courant se construit en heure locale : `toISOString()` donne le jour UTC.
 - Dépôt public : aucune sauvegarde réelle ni donnée personnelle.
+- Tailles en `rem` dans `src/style.css` : le réglage « Taille du texte » agrandit la racine. Vérifier chaque écran en « Très grand » à 375 px.
 - Nouveau champ enregistré : l'ajouter aussi à `parseBackup` (`src/domain/backup.ts`), sinon l'import le perd. Les anciennes sauvegardes doivent rester lisibles.
+- Carnet (`src/domain/cookbook.ts`) : ne jamais renommer un identifiant publié, les repas et sauvegardes le gardent.
+- Tout ingrédient du carnet a sa fiche dans `src/domain/ingredients.ts` : les allergènes en sont déduits, un oubli serait dangereux.
 - Essais automatiques : Chrome avec un profil temporaire (`--user-data-dir`). Le navigateur intégré de Claude contient les essais de Jérémy, ne pas y toucher.
+- `defineModel` : après une affectation, la valeur lue reste l'ancienne jusqu'à la mise à jour du parent. Passer par une variable locale.
+- Message d'erreur : il dit toujours quoi faire. Cas techniques dans `errorMessage` (`src/domain/errors.ts`).

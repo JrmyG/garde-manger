@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { UserError } from '../domain/errors'
+import { errorMessage, UserError } from '../domain/errors'
 
 /** Lance une action en gérant l'attente et le message d'erreur à afficher. */
 export function useAction() {
@@ -8,7 +8,7 @@ export function useAction() {
 
   function fail(cause: unknown) {
     if (!(cause instanceof UserError)) console.error(cause)
-    error.value = cause instanceof UserError ? cause.message : 'L’enregistrement a échoué. Réessaie.'
+    error.value = errorMessage(cause)
   }
 
   /** Renvoie true si l'action a réussi. */

@@ -92,15 +92,21 @@ Ta sauvegarde sur Google est une bonne idée : le même fichier protège tes don
 
 ## 2. Écrans et parcours
 
-Quatre onglets en bas : **Courses** (accueil), **Garde-manger**, **Repas** (étape 8), **Réglages**.
+Quatre onglets en bas : **Aujourd'hui** (accueil), **Courses**, **Repas**, **Placard**. Réglages : lien en haut des onglets.
 
 | Route | Contenu |
 |---|---|
+| `#/aujourdhui` | Repas à venir, produits à finir, courses, repas à prévoir |
 | `#/courses` | Ajout rapide avec produits connus proposés, liste par rayon, section « À racheter ? », boutons « Ranger (n) » et « Importer », total estimé en bas |
-| `#/importer` | Choix (placards, courses, ticket, semaine), copier la consigne, coller la réponse, aperçu à corriger, confirmer |
-| `#/repas` | Plat du jour, planning, recettes, « J'ai cuisiné » |
+| `#/importer` | Quatre choix : repas, placard, ticket, courses |
+| `#/importer/:choix/:étape` | Copier le message, l'envoyer, coller la réponse |
+| `#/importer/apercu` | Aperçu à corriger, puis confirmer |
+| `#/repas` | Planning, accès aux recettes et à l'import |
+| `#/repas/recettes` (et `/a-finir`) | Carnet et recettes de l'utilisateur, triés d'après le placard |
+| `#/repas/recette/:id` | Portions, ingrédients manquants, étapes, prévoir, « J'ai cuisiné » |
+| `#/repas/modifier/:id` (ou `nouvelle`) | Saisie d'une recette, ou copie d'une recette du carnet |
 | `#/courses/ranger` | Pour chaque article coché : quantité, date facultative, seuil si produit nouveau ; choix « ranger » ou « retirer seulement » |
-| `#/garde-manger` | Recherche, produits triés par péremption la plus proche, badges « périmé », « J-2 » (3 jours ou moins), « presque épuisé », bouton « − » pour les pièces |
+| `#/garde-manger` | Recherche, produits triés par péremption la plus proche, badges « périmé », « Dans 2 jours » (3 jours ou moins), « presque épuisé », bouton « − » pour les pièces |
 | `#/garde-manger/produit/:id` (ou `nouveau`) | Fiche, lots, consommer, ajouter un lot, supprimer |
 | `#/garde-manger/point` | « Faire le point » : tous les produits à la suite, quantité restante à corriger, un seul enregistrement |
 | `#/reglages` | Sauvegarder, importer, date de la dernière sauvegarde, rayons, version de l'app |
@@ -195,7 +201,8 @@ Une branche `feat/...` par étape, fusionnée dans `develop` après ton test, av
 | 6 | Sauvegarde : partage vers Drive, téléchargement, import, rappel | Sauvegarder sur Drive, effacer les données, importer |
 | 7 | Importer depuis Claude : placards, courses, ticket. Tâche du jeudi adaptée, après accord sur le texte | Photo d'un placard et d'un ticket, puis un jeudi complet |
 | 8 | Repas : planning, recettes, « J'ai cuisiné ». Première migration de la base (version 2) | Cuisiner une recette et voir le stock baisser |
-| 9 | Finitions : accessibilité, messages d'erreur, README | Une vraie semaine de courses, puis v1 |
+| 9 | Refonte du parcours selon `docs/personas.md`, après accord sur les maquettes : a) profil, accueil, consigne pour toutes les IA ; b) navigation et « Aujourd'hui » ; c) recettes sans IA ; d) écrans simplifiés | Premier lancement sans aide, puis essai par une personne proche du persona C |
+| 10 | Finitions : accessibilité, messages d'erreur, README | Une vraie semaine de courses, puis v1 |
 
 **Pas de vraies données avant l'étape 6** : sans export, un incident les perdrait.
 

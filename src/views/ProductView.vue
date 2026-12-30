@@ -1,197 +1,94 @@
 <script setup lang="ts">
-import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
-import AisleField from '../components/AisleField.vue'
+import { computed, useTemplateRef } from 'vue'
 import LotDialog from '../components/LotDialog.vue'
-import QuantityField from '../components/QuantityField.vue'
+import MoreDetails from '../components/MoreDetails.vue'
+import ProductForm from '../components/ProductForm.vue'
 import StockBadges from '../components/StockBadges.vue'
+import UseDialog from '../components/UseDialog.vue'
 import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
-import type { AisleChoice } from '../data/repository'
-import { suggestAisle } from '../domain/aisles'
 import { formatDay } from '../domain/dates'
-import { UserError } from '../domain/errors'
-import { compatibleUnits, convertQuantity, formatQuantity, parseQuantity, toInput, unitLabels } from '../domain/quantity'
-import { consume, expiryBadge, sortLots, totalQuantity } from '../domain/stock'
-import { units, type Unit } from '../domain/types'
+import { formatQuantity } from '../domain/quantity'
+import { expiryBadge, sortLots, totalQuantity } from '../domain/stock'
 import { goBack, paths } from '../router'
 
 const props = defineProps<{ id: string | null }>()
-
-const { products, aisles, today, saveProduct, changeLots, deleteProduct } = useStore()
+const { products, today, deleteProduct } = useStore()
 const { error, busy, run } = useAction()
-const { error: stockError, busy: stockBusy, run: runStock } = useAction()
 
 const product = computed(() => products.value.find(({ id }) => id === props.id))
+const lots = computed(() => sortLots(product.value?.lots ?? []))
+const useDialog = useTemplateRef('useDialog')
 const lotDialog = useTemplateRef('lotDialog')
-
-// Copie de travail : rien ne change en base avant « Enregistrer ».
-const form = reactive({
-  name: product.value?.name ?? '',
-  unit: product.value?.unit ?? ('piece' as Unit),
-  aisle: (product.value?.aisleId ? { id: product.value.aisleId } : null) as AisleChoice,
-  lowThreshold: toInput(product.value?.lowThreshold ?? 0),
-  quantity: '1',
-  expiresOn: '',
-})
-
-// Le rayon est proposé pendant la saisie du nom, jusqu'à ce que l'utilisateur choisisse.
-const aisleChosen = ref(props.id !== null)
-watch(
-  () => form.name,
-  (name) => {
-    if (aisleChosen.value) return
-    const id = suggestAisle(name, aisles.value)
-    form.aisle = id === null ? null : { id }
-  },
-)
-function chooseAisle(aisle: AisleChoice) {
-  aisleChosen.value = true
-  form.aisle = aisle
-}
-
-// Fiche existante : le seuil suit l'unité, comme les lots à l'enregistrement.
-// À la création, on ne touche pas au nombre : il vient d'être tapé pour la nouvelle unité.
-watch(
-  () => form.unit,
-  (unit, previous) => {
-    const threshold = parseQuantity(form.lowThreshold)
-    if (props.id === null || threshold === null) return
-    form.lowThreshold = toInput(convertQuantity(threshold, previous, unit) ?? threshold)
-  },
-)
-
-function readQuantity(input: string, label: string): number {
-  const value = parseQuantity(input)
-  if (value === null) throw new UserError(`${label} : indique un nombre, par exemple 1,5.`)
-  return value
-}
-
-async function save() {
-  const stock = product.value && product.value.lots.length > 0 ? product.value : null
-  if (stock && convertQuantity(1, stock.unit, form.unit) === null) {
-    const total = totalQuantity(stock.lots)
-    const message = `Pas de conversion possible : ${formatQuantity(total, stock.unit)} deviendra ${formatQuantity(total, form.unit)}. Continuer ?`
-    if (!confirm(message)) return
-  }
-
-  const saved = await run(async () => {
-    const details = {
-      name: form.name,
-      unit: form.unit,
-      aisle: form.aisle,
-      lowThreshold: readQuantity(form.lowThreshold, 'Seuil'),
-    }
-    const quantity = props.id === null ? readQuantity(form.quantity, 'Quantité') : 0
-    const firstLot = quantity > 0 ? { quantity, expiresOn: form.expiresOn || null } : null
-    await saveProduct(props.id, details, firstLot)
-  })
-  if (saved) goBack(paths.pantry)
-}
 
 async function remove() {
   const id = props.id
-  if (id === null || !confirm(`Supprimer « ${product.value?.name} » et tous ses lots ?`)) return
+  if (id === null || !confirm(`Supprimer « ${product.value?.name} » de ton placard ?`)) return
   if (await run(() => deleteProduct(id))) goBack(paths.pantry)
-}
-
-const consumed = ref(product.value?.unit === 'piece' ? '1' : '')
-const consumedUnit = ref(product.value?.unit ?? ('piece' as Unit))
-async function takeSome() {
-  const current = product.value
-  if (!current) return
-  const done = await runStock(async () => {
-    const typed = readQuantity(consumed.value, 'Quantité')
-    const quantity = convertQuantity(typed, consumedUnit.value, current.unit)
-    if (quantity === null) throw new UserError('Cette unité ne convient pas au produit.')
-    await changeLots(current.id, (lots) => consume(lots, quantity))
-  })
-  if (done && current.unit !== 'piece') consumed.value = ''
 }
 </script>
 
 <template>
-  <a class="back" :href="paths.pantry" @click.prevent="goBack(paths.pantry)">‹ Garde-manger</a>
+  <a class="back" :href="paths.pantry" @click.prevent="goBack(paths.pantry)">‹ Placard</a>
 
   <p v-if="id !== null && !product" class="empty">Ce produit n’existe plus.</p>
+  <template v-else-if="!product">
+    <h1>Ajouter un produit</h1>
+    <ProductForm @saved="goBack(paths.pantry)" />
+  </template>
   <template v-else>
-    <h1>{{ product?.name ?? 'Nouveau produit' }}</h1>
+    <h1>{{ product.name }}</h1>
 
-    <section v-if="product" class="card" aria-labelledby="stock-title">
-      <h2 id="stock-title">Stock</h2>
+    <section class="card" aria-label="Ce qu’il en reste">
+      <p class="help">Il t’en reste</p>
       <p class="total">
         {{ formatQuantity(totalQuantity(product.lots), product.unit) }}
-        <StockBadges :product="product" />
+        <!-- La date est déjà signalée dans la liste juste en dessous. -->
+        <StockBadges :product="product" hide-expiry />
       </p>
-
-      <ul v-if="product.lots.length > 0" class="list">
-        <li v-for="lot in sortLots(product.lots)" :key="lot.id" class="row">
-          <span class="row-main">
-            <span class="row-title">{{ formatQuantity(lot.quantity, product.unit) }}</span>
-            <span class="row-details">
-              {{ lot.expiresOn ? `Périme le ${formatDay(lot.expiresOn)}` : 'Sans date' }}
-              <span v-if="expiryBadge(lot.expiresOn, today)" class="badge" :class="expiryBadge(lot.expiresOn, today)?.level">
-                {{ expiryBadge(lot.expiresOn, today)?.label }}
-              </span>
+      <ul v-if="lots.length > 0" class="list">
+        <li v-for="lot in lots" :key="lot.id" class="ingredient-row">
+          <span>{{ formatQuantity(lot.quantity, product.unit) }}</span>
+          <span>
+            {{ lot.expiresOn ? formatDay(lot.expiresOn) : 'Sans date' }}
+            <span v-if="expiryBadge(lot.expiresOn, today)" class="badge" :class="expiryBadge(lot.expiresOn, today)?.level">
+              {{ expiryBadge(lot.expiresOn, today)?.label }}
             </span>
           </span>
-          <button
-            type="button"
-            class="button secondary"
-            :aria-label="`Modifier le lot de ${formatQuantity(lot.quantity, product.unit)}`"
-            @click="lotDialog?.open(lot)"
-          >
-            Modifier
-          </button>
         </li>
       </ul>
-
-      <form v-if="product.lots.length > 0" class="inline-form" @submit.prevent="takeSome">
-        <QuantityField
-          v-model:quantity="consumed"
-          v-model:unit="consumedUnit"
-          label="Consommer"
-          :units="compatibleUnits(product.unit)"
-        />
-        <button class="button" :disabled="stockBusy">Retirer</button>
-      </form>
-      <p v-if="stockError" class="error" role="alert">{{ stockError }}</p>
-
-      <button type="button" class="button secondary" @click="lotDialog?.open()">Ajouter un lot</button>
-      <LotDialog ref="lotDialog" :product="product" />
     </section>
 
-    <form class="card form" @submit.prevent="save">
-      <h2 v-if="product">Fiche</h2>
-      <label class="field">
-        Nom
-        <input v-model="form.name" autocomplete="off" autocapitalize="sentences" required />
-      </label>
-      <label class="field">
-        Unité
-        <select v-model="form.unit">
-          <option v-for="unit in units" :key="unit" :value="unit">{{ unitLabels[unit] }}</option>
-        </select>
-      </label>
-      <template v-if="id === null">
-        <label class="field">
-          Quantité en stock ({{ unitLabels[form.unit] }})
-          <input v-model="form.quantity" inputmode="decimal" autocomplete="off" required />
-        </label>
-        <label class="field">
-          Date de péremption (facultative)
-          <input v-model="form.expiresOn" type="date" />
-        </label>
-      </template>
-      <AisleField :model-value="form.aisle" @update:model-value="chooseAisle" />
-      <label class="field">
-        Presque épuisé à partir de ({{ unitLabels[form.unit] }})
-        <input v-model="form.lowThreshold" inputmode="decimal" autocomplete="off" required aria-describedby="threshold-help" />
-      </label>
-      <p id="threshold-help" class="help">0 : le produit est signalé seulement quand il n’y en a plus.</p>
+    <div class="form">
+      <button v-if="lots.length > 0" type="button" class="button" @click="useDialog?.open()">J’en ai utilisé</button>
+      <button type="button" class="button" :class="{ secondary: lots.length > 0 }" @click="lotDialog?.open()">J’en ai racheté</button>
+    </div>
+    <UseDialog ref="useDialog" :product="product" />
+    <LotDialog ref="lotDialog" :product="product" />
 
+    <MoreDetails name="product">
+      <section v-if="lots.length > 0" class="card" aria-labelledby="fix-title">
+        <h2 id="fix-title">Corriger une quantité ou une date</h2>
+        <ul class="list">
+          <li v-for="lot in lots" :key="lot.id" class="row">
+            <span class="row-main">
+              <span class="row-title">{{ formatQuantity(lot.quantity, product.unit) }}</span>
+              <span class="row-details">{{ lot.expiresOn ? formatDay(lot.expiresOn) : 'Sans date' }}</span>
+            </span>
+            <button
+              type="button"
+              class="button secondary"
+              :aria-label="`Corriger ${formatQuantity(lot.quantity, product.unit)}, ${lot.expiresOn ? formatDay(lot.expiresOn) : 'sans date'}`"
+              @click="lotDialog?.open(lot)"
+            >
+              Corriger
+            </button>
+          </li>
+        </ul>
+      </section>
+      <ProductForm :product="product" @saved="goBack(paths.pantry)" />
       <p v-if="error" class="error" role="alert">{{ error }}</p>
-      <button class="button" :disabled="busy">Enregistrer</button>
-      <button v-if="product" type="button" class="button danger" :disabled="busy" @click="remove">Supprimer le produit</button>
-    </form>
+      <button type="button" class="button danger" :disabled="busy" @click="remove">Supprimer ce produit</button>
+    </MoreDetails>
   </template>
 </template>

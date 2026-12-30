@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue'
+import AppEmoji from '../components/AppEmoji.vue'
+import PageHeader from '../components/PageHeader.vue'
 import ShoppingItemDialog from '../components/ShoppingItemDialog.vue'
 import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
+import { aisleEmoji } from '../domain/emojis'
 import { formatQuantity } from '../domain/quantity'
 import { estimateTotal, formatPrice, groupByAisle, suggestProducts, suggestRestock, toLines } from '../domain/shopping'
 import { totalQuantity } from '../domain/stock'
@@ -52,12 +55,12 @@ function removeChecked() {
 </script>
 
 <template>
-  <h1>Courses</h1>
+  <PageHeader title="Courses" />
 
   <p v-if="lines.length === 0" class="empty">Ta liste est vide. Ajoute un premier article ci-dessous.</p>
 
   <section v-for="group in groups" :key="group.id ?? ''" class="aisle">
-    <h2>{{ group.name }}</h2>
+    <h2><AppEmoji :icon="aisleEmoji(group.id)" />{{ group.name }}</h2>
     <ul class="list">
       <li v-for="line in group.lines" :key="line.item.id" class="row" :class="{ checked: line.item.checked }">
         <label class="check-row">
@@ -88,7 +91,7 @@ function removeChecked() {
   </div>
 
   <section v-if="restock.length > 0" class="aisle">
-    <h2>À racheter ?</h2>
+    <h2><AppEmoji icon="🔁" />À racheter ?</h2>
     <ul class="list">
       <li v-for="product in restock" :key="product.id" class="row">
         <span class="row-main">
@@ -110,7 +113,7 @@ function removeChecked() {
     </ul>
   </section>
 
-  <a class="button secondary import-link" :href="paths.import">Importer depuis Claude</a>
+  <a class="button secondary import-link" :href="paths.import">Me faire aider par mon IA</a>
 
   <div class="actions">
     <p v-if="lines.length > 0" class="estimate">

@@ -47,7 +47,8 @@ export function expiryBadge(expiresOn: string | null, today: string): ExpiryBadg
   const days = daysBetween(today, expiresOn)
   if (days < 0) return { level: 'expired', label: 'Périmé' }
   if (days === 0) return { level: 'soon', label: 'Aujourd’hui' }
-  return days <= SOON_DAYS ? { level: 'soon', label: `J-${days}` } : null
+  if (days === 1) return { level: 'soon', label: 'Demain' }
+  return days <= SOON_DAYS ? { level: 'soon', label: `Dans ${days} jours` } : null
 }
 
 /** Retire une quantité en vidant d'abord les lots qui périment en premier. */
@@ -91,7 +92,7 @@ export function setTotal(lots: readonly Lot[], total: number, newLotId: string):
 export function convertLots(lots: readonly Lot[], from: Unit, to: Unit): Lot[] {
   return lots.map((lot) => {
     const quantity = convertQuantity(lot.quantity, from, to) ?? lot.quantity
-    if (quantity <= 0) throw new UserError('Un lot est trop petit pour cette unité.')
+    if (quantity <= 0) throw new UserError('Il en reste trop peu pour cette unité. Choisis-en une plus petite.')
     return { ...lot, quantity }
   })
 }

@@ -1,6 +1,6 @@
 Objectif: gérer mes courses et mon garde-manger depuis mon téléphone, même hors ligne
-État: en cours, étape 7 sur 9 : import depuis Claude validé sur Android, tâche Claude hebdomadaire à adapter
-Prochaine étape: faire valider par Jérémy le nouveau texte de la tâche Claude, puis la modifier
+État: en cours, étape 10 (finitions) validée sur Android ; 0.13.0 dans `develop`, 0.7.0 encore en ligne
+Prochaine étape: mettre en ligne la 0.13.0 (PR de `develop` vers `main`), puis une vraie semaine de courses avant la v1
 Décisions:
 - 2026-12-27 : PWA Vue + TypeScript sans serveur, car un seul utilisateur et hébergement gratuit sur GitHub Pages
 - 2026-12-27 : suggestion plutôt qu'ajout automatique aux courses, pour garder la main sur la liste
@@ -12,3 +12,4 @@ Décisions:
 - 2026-12-27 : écran « Faire le point » ajouté, pour rattraper les consommations oubliées
 - 2026-12-27 : photos et tickets analysés dans la conversation Claude, puis réponse collée dans l'app, sans clé API
 - 2026-12-27 : recettes, « J'ai cuisiné » et total estimé ajoutés à la v1 ; cartes de fidélité hors de cette app
+- 2026-12-30 : app utilisable par d'autres, avec ou sans IA, chacun ses données sur son téléphone ; personas dans `docs/personas.md`
