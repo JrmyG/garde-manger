@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseRoute, paths, productPath, recipePath, welcomePath } from '../src/router'
+import { parseRoute, paths, productPath, recipeEditPath, recipePath, welcomePath } from '../src/router'
 
 describe('parseRoute', () => {
   it.each(Object.entries(paths))('reconnaît %s', (name, path) => {
@@ -16,6 +16,10 @@ describe('parseRoute', () => {
 
   it.each([[welcomePath(2), 2], [welcomePath(9), 1], ['#/bienvenue/x', 1]])('ouvre la question de %s', (hash, step) => {
     expect(parseRoute(hash)).toEqual({ name: 'welcome', step })
+  })
+
+  it.each([null, 'cookbook-quiche'])('retrouve la recette à modifier %s', (id) => {
+    expect(parseRoute(recipeEditPath(id))).toEqual({ name: 'recipeEdit', id })
   })
 
   it('ignore une barre oblique finale', () => {

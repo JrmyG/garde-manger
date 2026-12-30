@@ -5,7 +5,7 @@ import { useStore } from '../composables/useStore'
 import { UserError } from '../domain/errors'
 import { formatIngredient, suggestUse } from '../domain/meals'
 import { compatibleUnits, parseQuantity, toInput } from '../domain/quantity'
-import { findProduct } from '../domain/shopping'
+import { checkIngredient, findStock } from '../domain/recipeStock'
 import type { Ingredient, Product, Recipe, Unit } from '../domain/types'
 import { goBack, paths } from '../router'
 import QuantityField from './QuantityField.vue'
@@ -20,7 +20,7 @@ interface Row {
 }
 
 const props = defineProps<{ recipe: Recipe; mealId: string | null }>()
-const { products, cook } = useStore()
+const { products, today, cook } = useStore()
 const { error, busy, run } = useAction()
 const dialog = useTemplateRef('dialog')
 const rows = ref<Row[]>([])
@@ -37,9 +37,15 @@ function fill(row: Row, product: Product | undefined) {
 }
 
 function open() {
-  rows.value = props.recipe.ingredients.map((ingredient) => {
+  // Sel, huile, épices absents du placard : aucune ligne à remplir.
+  const listed = props.recipe.ingredients.filter(
+    (ingredient) => checkIngredient(ingredient, products.value, today.value).state !== 'basic',
+  )
+  rows.value = listed.map((ingredient) => {
     const row = reactive<Row>({ ingredient, productId: '', quantity: '', unit: ingredient.unit, note: '' })
-    fill(row, findProduct(products.value, ingredient.name))
+    fill(row, findStock(products.value, ingredient.name))
+    // « Ail », « Basilic » sans quantité : on ne demande pas un chiffre que la recette ne donne pas.
+    if (ingredient.quantity === null) Object.assign(row, { productId: '', note: '' })
     return row
   })
   error.value = ''

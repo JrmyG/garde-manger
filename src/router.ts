@@ -1,7 +1,7 @@
 import { onMounted, onUnmounted, readonly, shallowRef } from 'vue'
 
 export type Tab = 'today' | 'shopping' | 'meals' | 'pantry'
-type Screen = Tab | 'settings' | 'profile' | 'putAway' | 'stocktake' | 'import' | 'importWeek'
+type Screen = Tab | 'settings' | 'profile' | 'putAway' | 'stocktake' | 'import' | 'importWeek' | 'cookbook' | 'cookbookSoon'
 
 // `id: null` : création d'un produit.
 export type Route =
@@ -9,6 +9,7 @@ export type Route =
   | { name: 'welcome'; step: number }
   | { name: 'product'; id: string | null }
   | { name: 'recipe'; id: string; mealId: string | null }
+  | { name: 'recipeEdit'; id: string | null }
 
 // `satisfies` vérifie que chaque écran a son adresse, sans perdre les valeurs exactes.
 export const paths = {
@@ -16,6 +17,9 @@ export const paths = {
   shopping: '#/courses',
   pantry: '#/garde-manger',
   meals: '#/repas',
+  cookbook: '#/repas/recettes',
+  /** Seulement les recettes qui utilisent un produit à finir vite. */
+  cookbookSoon: '#/repas/recettes/a-finir',
   settings: '#/reglages',
   putAway: '#/courses/ranger',
   stocktake: '#/garde-manger/point',
@@ -43,6 +47,14 @@ export function recipePath(id: string, mealId: string | null = null): string {
   return RECIPE_PREFIX + id + (mealId === null ? '' : `/${mealId}`)
 }
 
+const RECIPE_EDIT_PREFIX = `${paths.meals}/modifier/`
+const NEW_RECIPE = 'nouvelle'
+
+/** `null` : nouvelle recette. Une recette du carnet s'ouvre comme une copie à enregistrer. */
+export function recipeEditPath(id: string | null): string {
+  return RECIPE_EDIT_PREFIX + (id ?? NEW_RECIPE)
+}
+
 export function productPath(id: string | null): string {
   return PRODUCT_PREFIX + (id ?? NEW_PRODUCT)
 }
@@ -57,6 +69,10 @@ export function parseRoute(hash: string): Route {
   if (path.startsWith(RECIPE_PREFIX)) {
     const [id = '', mealId = null] = path.slice(RECIPE_PREFIX.length).split('/')
     return { name: 'recipe', id, mealId }
+  }
+  if (path.startsWith(RECIPE_EDIT_PREFIX)) {
+    const id = path.slice(RECIPE_EDIT_PREFIX.length)
+    return { name: 'recipeEdit', id: id === NEW_RECIPE ? null : id }
   }
   if (path.startsWith(WELCOME_PREFIX)) {
     const step = Number(path.slice(WELCOME_PREFIX.length))
