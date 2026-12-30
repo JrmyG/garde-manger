@@ -98,7 +98,9 @@ Quatre onglets en bas : **Aujourd'hui** (accueil), **Courses**, **Repas**, **Pla
 |---|---|
 | `#/aujourdhui` | Repas à venir, produits à finir, courses, repas à prévoir |
 | `#/courses` | Ajout rapide avec produits connus proposés, liste par rayon, section « À racheter ? », boutons « Ranger (n) » et « Importer », total estimé en bas |
-| `#/importer` | Choix (placards, courses, ticket, semaine), copier la consigne, coller la réponse, aperçu à corriger, confirmer |
+| `#/importer` | Quatre choix : repas, placard, ticket, courses |
+| `#/importer/:choix/:étape` | Copier le message, l'envoyer, coller la réponse |
+| `#/importer/apercu` | Aperçu à corriger, puis confirmer |
 | `#/repas` | Planning, accès aux recettes et à l'import |
 | `#/repas/recettes` (et `/a-finir`) | Carnet et recettes de l'utilisateur, triés d'après le placard |
 | `#/repas/recette/:id` | Portions, ingrédients manquants, étapes, prévoir, « J'ai cuisiné » |
