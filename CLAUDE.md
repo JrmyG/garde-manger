@@ -35,3 +35,5 @@ L'adresse Wi-Fi du PC ne suffit pas : hors `localhost` et HTTPS, le navigateur b
 - Carnet (`src/domain/cookbook.ts`) : ne jamais renommer un identifiant publié, les repas et sauvegardes le gardent.
 - Tout ingrédient du carnet a sa fiche dans `src/domain/ingredients.ts` : les allergènes en sont déduits, un oubli serait dangereux.
 - Essais automatiques : Chrome avec un profil temporaire (`--user-data-dir`). Le navigateur intégré de Claude contient les essais de Jérémy, ne pas y toucher.
+- `defineModel` : après une affectation, la valeur lue reste l'ancienne jusqu'à la mise à jour du parent. Passer par une variable locale.
+- Message d'erreur : il dit toujours quoi faire. Cas techniques dans `errorMessage` (`src/domain/errors.ts`).

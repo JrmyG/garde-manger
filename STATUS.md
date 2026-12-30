@@ -1,6 +1,6 @@
 Objectif: gérer mes courses et mon garde-manger depuis mon téléphone, même hors ligne
-État: en cours, 0.7.0 en ligne ; étape 9d (écrans simplifiés) validée sur Android, 0.12.0 dans `develop`
-Prochaine étape: étape 10 (accessibilité, messages d'erreur, README), puis mise en ligne
+État: en cours, 0.7.0 en ligne ; étape 10 (finitions) codée en 0.13.0, à tester sur Android
+Prochaine étape: tester l'étape 10 sur Android (dont TalkBack), puis mettre en ligne
 Décisions:
 - 2026-12-27 : PWA Vue + TypeScript sans serveur, car un seul utilisateur et hébergement gratuit sur GitHub Pages
 - 2026-12-27 : suggestion plutôt qu'ajout automatique aux courses, pour garder la main sur la liste
