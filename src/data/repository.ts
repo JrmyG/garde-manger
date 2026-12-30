@@ -86,7 +86,7 @@ export async function saveProduct(
   const sameName = products.find(
     (product) => product.id !== id && normalizeName(product.name) === normalizeName(name),
   )
-  if (sameName) throw new UserError(`« ${sameName.name} » existe déjà. Ajoute plutôt un lot.`)
+  if (sameName) throw new UserError(`« ${sameName.name} » est déjà dans ton placard. Ouvre sa fiche, puis « J’en ai racheté ».`)
 
   const currentLots = current ? convertLots(current.lots, current.unit, details.unit) : []
   const lots = firstLot

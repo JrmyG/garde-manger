@@ -91,8 +91,13 @@ start()
     <p v-if="status === 'loading'" class="empty">Chargement…</p>
     <div v-else-if="status !== 'ready'" class="empty" role="alert">
       <p v-if="status === 'outdated'">L’app a été mise à jour dans une autre fenêtre.</p>
-      <p v-else>Impossible d’ouvrir tes données. Elles ne sont pas effacées.</p>
-      <button type="button" class="button" @click="reload">Recharger</button>
+      <p v-else-if="status === 'blocked'">L’app est ouverte ailleurs. Ferme ses autres fenêtres : elle s’ouvrira ici toute seule.</p>
+      <p v-else-if="status === 'closed'">Le navigateur a coupé l’accès à tes données. Recharge l’app.</p>
+      <p v-else>
+        Impossible d’ouvrir tes données. Recharge l’app. Si ça continue, redémarre ton téléphone.
+        Ne désinstalle pas l’app et n’efface pas ses données : tu perdrais tout ce qui n’est pas sauvegardé.
+      </p>
+      <button v-if="status !== 'blocked'" type="button" class="button" @click="reload">Recharger</button>
     </div>
     <WelcomeView v-else-if="welcome" :step="welcomeStep" />
     <template v-else>
