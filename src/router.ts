@@ -113,6 +113,22 @@ export function goBack(fallback: string) {
 }
 
 /**
+ * Termine un parcours en plusieurs écrans : revient à l'écran d'avant, puis ouvre `target`.
+ * Le bouton Retour d'Android ne repasse donc pas par des étapes déjà finies.
+ */
+export async function leaveFlow(prefix: string, target: string): Promise<void> {
+  // Absente des navigateurs anciens : on remplace alors seulement le dernier écran.
+  const history: Navigation | undefined = window.navigation
+  const current = history?.currentEntry?.index ?? 0
+  const before = history?.entries()
+    .slice(0, current)
+    .findLast(({ url }) => !new URL(url ?? '').hash.startsWith(prefix))
+  if (!history || !before?.sameDocument) return location.replace(target)
+  await history.traverseTo(before.key).finished
+  if (location.hash !== target) location.hash = target
+}
+
+/**
  * Suit la partie `#/...` de l'adresse. Les liens sont de simples `<a href>` :
  * le navigateur gère l'historique, donc le bouton Retour d'Android, tout seul.
  */
