@@ -31,6 +31,12 @@ it('relit exactement ce qui a été sauvegardé', () => {
   expect(parseBackup(serializeBackup(data, now))).toEqual({ ...data, exportedAt: now.toISOString() })
 })
 
+it('garde le lien d’un repas vers une recette du carnet, mais pas vers une recette disparue', () => {
+  const restored = (recipeId: string) => parseBackup(altered((content) => { content.meals[0].recipeId = recipeId })).meals[0]?.recipeId
+  expect(restored('cookbook-quiche-lorraine')).toBe('cookbook-quiche-lorraine')
+  expect(restored('disparue')).toBeNull()
+})
+
 it('nomme le fichier avec le jour local, pas le jour UTC', () => {
   expect(backupFileName(new Date('2027-01-04T23:30:00Z'))).toBe('garde-manger-2027-01-05.txt')
 })

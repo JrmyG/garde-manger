@@ -1,3 +1,4 @@
+import { isCookbookId } from './cookbook'
 import { daysBetween, isDay, toDay } from './dates'
 import { UserError } from './errors'
 import { mealId, moments } from './meals'
@@ -242,7 +243,9 @@ function readMeal(value: unknown, recipeIds: Set<string>): Meal {
     moment,
     title: readText(meal.title, where),
     // Une recette disparue n'empêche pas l'import : le repas garde son titre.
-    recipeId: typeof meal.recipeId === 'string' && recipeIds.has(meal.recipeId) ? meal.recipeId : null,
+    // Celles du carnet sont dans l'app, pas dans la sauvegarde.
+    recipeId:
+      typeof meal.recipeId === 'string' && (recipeIds.has(meal.recipeId) || isCookbookId(meal.recipeId)) ? meal.recipeId : null,
     note: meal.note === null ? null : readText(meal.note, where),
     cooked: meal.cooked,
   }

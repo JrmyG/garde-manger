@@ -18,13 +18,13 @@ export const defaultAisles: readonly Aisle[] = [
 const rules: readonly (readonly [aisleId: string, keywords: readonly string[]])[] = [
   ['frozen', ['surgelé', 'surgelée', 'congelé', 'congelée', 'glace', 'glaçon', 'sorbet']],
   ['household', ['liquide vaisselle', 'lessive', 'éponge', 'papier toilette', 'essuie-tout', 'savon', 'shampoing', 'gel douche', 'dentifrice', 'sac poubelle', 'javel', 'mouchoir', 'déodorant']],
-  ['grocery', ['lait de coco', 'crème de coco', 'pois chiche', 'pomme dauphine', 'fruit sec', 'sauce', 'soupe', 'conserve', 'boîte', 'bocal', 'concentré', 'coulis', 'compote', 'confiture', 'chips', 'en poudre', 'moulu', 'séché', 'vinaigre', 'huile']],
+  ['grocery', ['lait de coco', 'crème de coco', 'tomate concassée', 'tomate pelée', 'bouillon', 'petit pois', 'haricot rouge', 'tortilla', 'herbe de provence', 'pois chiche', 'pomme dauphine', 'fruit sec', 'sauce', 'soupe', 'conserve', 'boîte', 'bocal', 'concentré', 'coulis', 'compote', 'confiture', 'chips', 'en poudre', 'moulu', 'séché', 'vinaigre', 'huile']],
   ['drinks', ['jus', 'eau', 'soda', 'sirop', 'bière', 'vin', 'limonade', 'cola', 'thé glacé']],
   ['bakery', ['pain', 'baguette', 'brioche', 'croissant', 'pain de mie']],
   ['meat-fish', ['poulet', 'boeuf', 'porc', 'veau', 'agneau', 'dinde', 'canard', 'steak', 'viande', 'saucisse', 'merguez', 'saumon', 'cabillaud', 'poisson', 'crevette', 'filet']],
-  ['fresh', ['lait', 'yaourt', 'beurre', 'crème', 'fromage', 'oeuf', 'jambon', 'lardon', 'mozzarella', 'emmental', 'parmesan', 'comté', 'chèvre', 'feta', 'tofu']],
+  ['fresh', ['pâte brisée', 'pâte feuilletée', 'pâte à pizza', 'lait', 'yaourt', 'beurre', 'crème', 'fromage', 'oeuf', 'jambon', 'lardon', 'mozzarella', 'emmental', 'parmesan', 'comté', 'chèvre', 'feta', 'tofu']],
   ['grocery', ['pâte', 'spaghetti', 'coquillette', 'nouille', 'riz', 'semoule', 'quinoa', 'lentille', 'farine', 'sucre', 'sel', 'poivre', 'épice', 'curry', 'cumin', 'paprika', 'cannelle', 'moutarde', 'ketchup', 'mayonnaise', 'miel', 'chocolat', 'café', 'thé', 'céréale', 'biscuit', 'thon', 'sardine', 'maïs', 'chapelure', 'levure']],
-  ['produce', ['pomme', 'pomme de terre', 'banane', 'orange', 'citron', 'poire', 'fraise', 'raisin', 'ananas', 'avocat', 'kiwi', 'mangue', 'tomate', 'carotte', 'courgette', 'aubergine', 'poivron', 'oignon', 'ail', 'échalote', 'salade', 'concombre', 'champignon', 'brocoli', 'chou', 'poireau', 'haricot vert', 'épinard', 'radis', 'patate', 'persil', 'basilic', 'légume', 'fruit']],
+  ['produce', ['pomme', 'pomme de terre', 'banane', 'orange', 'citron', 'poire', 'fraise', 'raisin', 'ananas', 'avocat', 'kiwi', 'mangue', 'tomate', 'carotte', 'navet', 'courgette', 'aubergine', 'poivron', 'oignon', 'ail', 'échalote', 'salade', 'concombre', 'champignon', 'brocoli', 'chou', 'poireau', 'haricot vert', 'épinard', 'radis', 'patate', 'persil', 'basilic', 'légume', 'fruit']],
 ]
 
 /** Propose un rayon existant d'après le nom du produit, ou null. */
