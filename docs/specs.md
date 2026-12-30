@@ -61,6 +61,7 @@ Utilisateurs visés et principes d'interface : `docs/personas.md`.
 
 ## Import depuis une IA
 - Quatre choix, puis trois étapes : copier le message, l'envoyer à son IA, coller la réponse. Retour ramène à l'étape précédente.
+- « J'ai déjà sa réponse » mène directement au collage, sans toucher au presse-papiers (utile quand l'IA a préparé la liste d'elle-même).
 - Coller le message lui-même au lieu de la réponse est refusé avec une explication.
 - Après l'enregistrement ou l'abandon, le bouton Retour d'Android ne repasse pas par les étapes finies.
 - Même consigne pour toutes les IA (ChatGPT, Claude, Gemini…), à envoyer soi-même ; sa réponse, en JSON, se colle dans l'app.

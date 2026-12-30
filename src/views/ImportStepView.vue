@@ -70,6 +70,8 @@ async function check() {
     </p>
     <p v-if="copyError" class="error" role="alert">{{ copyError }}</p>
     <button type="button" class="button" :disabled="busy" @click="copy">Copier le message</button>
+    <!-- Sans ce raccourci, « Copier le message » effacerait du presse-papiers une réponse déjà copiée. -->
+    <a class="button secondary" :href="importPath(type, 3)">J’ai déjà sa réponse</a>
     <details :open="showMessage" @toggle="showMessage = ($event.target as HTMLDetailsElement).open">
       <summary>Voir le message</summary>
       <pre class="prompt">{{ message }}</pre>
