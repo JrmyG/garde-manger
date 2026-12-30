@@ -46,7 +46,7 @@ async function save() {
 
 <template>
   <a class="back" :href="paths.pantry" @click.prevent="goBack(paths.pantry)">‹ Placard</a>
-  <h1>Faire le point</h1>
+  <h1>Corriger mes quantités</h1>
 
   <p v-if="products.length === 0" class="empty">Aucun produit à vérifier.</p>
   <form v-else novalidate @submit.prevent="save">

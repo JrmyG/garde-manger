@@ -3,8 +3,11 @@ import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import { useAppUpdate } from './composables/useAppUpdate'
 import { useBackup } from './composables/useBackup'
 import { useStore } from './composables/useStore'
+import type { ImportType } from './domain/aiImport'
 import { paths, useRoute, type Route, type Tab } from './router'
 import CookbookView from './views/CookbookView.vue'
+import ImportPreviewView from './views/ImportPreviewView.vue'
+import ImportStepView from './views/ImportStepView.vue'
 import ImportView from './views/ImportView.vue'
 import MealsView from './views/MealsView.vue'
 import PantryView from './views/PantryView.vue'
@@ -33,13 +36,13 @@ const { updateReady, applyUpdate } = useAppUpdate()
 const { reminder, postpone } = useBackup()
 const screen = useTemplateRef('screen')
 
-// Onglet allumé pour chaque écran. null : les réglages n'appartiennent à aucun onglet.
-const tabOf: Record<Route['name'], Tab | null> = {
+// Onglet allumé pour chaque écran. null : l'écran n'appartient à aucun onglet.
+const tabOf: Record<Exclude<Route['name'], 'importStep'>, Tab | null> = {
   today: 'today',
   shopping: 'shopping',
   putAway: 'shopping',
-  import: 'shopping',
-  importWeek: 'meals',
+  import: null,
+  importPreview: null,
   pantry: 'pantry',
   product: 'pantry',
   stocktake: 'pantry',
@@ -56,13 +59,17 @@ const tabOf: Record<Route['name'], Tab | null> = {
 // Aucun profil : premier lancement, ou première ouverture depuis l'ajout des questions.
 const welcome = computed(() => status.value === 'ready' && profile.value === null)
 const welcomeStep = computed(() => (route.value.name === 'welcome' ? route.value.step : 1))
-const activeTab = computed(() => tabOf[route.value.name])
+const importTabs: Record<ImportType, Tab> = { stock: 'pantry', receipt: 'shopping', shopping: 'shopping', week: 'meals' }
+const activeTab = computed(() =>
+  route.value.name === 'importStep' ? importTabs[route.value.type] : tabOf[route.value.name],
+)
+const isImport = computed(() => route.value.name === 'import' || route.value.name === 'importPreview')
 
 watch(
-  [activeTab, welcome],
+  [activeTab, welcome, isImport],
   () => {
     const tab = activeTab.value
-    document.title = welcome.value ? 'Bienvenue' : tab ? tabs[tab].label : 'Réglages'
+    document.title = welcome.value ? 'Bienvenue' : tab ? tabs[tab].label : isImport.value ? 'Mon IA' : 'Réglages'
   },
   { immediate: true },
 )
@@ -92,7 +99,9 @@ start()
       <TodayView v-if="route.name === 'today' || route.name === 'welcome'" />
       <ShoppingView v-else-if="route.name === 'shopping'" />
       <PutAwayView v-else-if="route.name === 'putAway'" />
-      <ImportView v-else-if="route.name === 'import' || route.name === 'importWeek'" :week="route.name === 'importWeek'" />
+      <ImportStepView v-else-if="route.name === 'importStep'" :key="route.type" :type="route.type" :step="route.step" />
+      <ImportPreviewView v-else-if="route.name === 'importPreview'" />
+      <ImportView v-else-if="route.name === 'import'" />
       <PantryView v-else-if="route.name === 'pantry'" />
       <!-- key : une autre fiche repart d'un formulaire neuf -->
       <ProductView v-else-if="route.name === 'product'" :id="route.id" :key="route.id ?? ''" />

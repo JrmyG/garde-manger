@@ -1,11 +1,13 @@
 import { onMounted, onUnmounted, readonly, shallowRef } from 'vue'
+import type { ImportType } from './domain/aiImport'
 
 export type Tab = 'today' | 'shopping' | 'meals' | 'pantry'
-type Screen = Tab | 'settings' | 'profile' | 'putAway' | 'stocktake' | 'import' | 'importWeek' | 'cookbook' | 'cookbookSoon'
+type Screen = Tab | 'settings' | 'profile' | 'putAway' | 'stocktake' | 'import' | 'importPreview' | 'cookbook' | 'cookbookSoon'
 
 // `id: null` : création d'un produit.
 export type Route =
   | { name: Screen }
+  | { name: 'importStep'; type: ImportType; step: number }
   | { name: 'welcome'; step: number }
   | { name: 'product'; id: string | null }
   | { name: 'recipe'; id: string; mealId: string | null }
@@ -24,8 +26,7 @@ export const paths = {
   putAway: '#/courses/ranger',
   stocktake: '#/garde-manger/point',
   import: '#/importer',
-  /** Le même écran, avec « Repas de la semaine » déjà choisi. */
-  importWeek: '#/importer/repas',
+  importPreview: '#/importer/apercu',
   profile: '#/reglages/profil',
 } satisfies Record<Screen, string>
 
@@ -38,6 +39,23 @@ const WELCOME_PREFIX = '#/bienvenue/'
 
 export function welcomePath(step: number): string {
   return WELCOME_PREFIX + step
+}
+
+/** Copier le message, l'envoyer à son IA, coller la réponse. Une adresse par étape, comme à l'accueil. */
+export const IMPORT_STEPS = 3
+const importSlugs: Record<ImportType, string> = { week: 'repas', stock: 'placard', receipt: 'ticket', shopping: 'courses' }
+
+export function importPath(type: ImportType, step = 1): string {
+  return `${paths.import}/${importSlugs[type]}${step === 1 ? '' : `/${step}`}`
+}
+
+function parseImportStep(path: string): Route | null {
+  if (!path.startsWith(`${paths.import}/`)) return null
+  const [slug, step = '1'] = path.slice(paths.import.length + 1).split('/')
+  const type = (Object.keys(importSlugs) as ImportType[]).find((known) => importSlugs[known] === slug)
+  const number = Number(step)
+  if (!type) return null
+  return { name: 'importStep', type, step: Number.isInteger(number) && number >= 1 && number <= IMPORT_STEPS ? number : 1 }
 }
 
 const RECIPE_PREFIX = `${paths.meals}/recette/`
@@ -78,6 +96,8 @@ export function parseRoute(hash: string): Route {
     const step = Number(path.slice(WELCOME_PREFIX.length))
     return { name: 'welcome', step: Number.isInteger(step) && step >= 1 && step <= WELCOME_STEPS ? step : 1 }
   }
+  const importStep = parseImportStep(path)
+  if (importStep) return importStep
   // Object.keys renvoie des string : on précise qu'il s'agit bien des noms d'écran.
   const name = (Object.keys(paths) as Screen[]).find((screen) => paths[screen] === path)
   return { name: name ?? 'today' }

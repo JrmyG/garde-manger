@@ -6,7 +6,7 @@ import { UserError } from '../domain/errors'
 import { compatibleUnits, convertQuantity, parseQuantity, toInput } from '../domain/quantity'
 import { putLot, removeLot } from '../domain/stock'
 import type { Lot, Product } from '../domain/types'
-import QuantityField from './QuantityField.vue'
+import AmountField from './AmountField.vue'
 
 const props = defineProps<{ product: Product }>()
 const { changeLots } = useStore()
@@ -51,16 +51,16 @@ async function remove() {
 <template>
   <!-- <dialog> natif : focus et fermeture au clavier gérés par le navigateur -->
   <dialog ref="dialog" aria-labelledby="lot-title">
-    <form class="form" @submit.prevent="save">
-      <h2 id="lot-title">{{ lotId ? 'Modifier le lot' : 'Ajouter un lot' }}</h2>
-      <QuantityField v-model:quantity="quantity" v-model:unit="unit" label="Quantité" :units="compatibleUnits(product.unit)" />
+    <form class="form" novalidate @submit.prevent="save">
+      <h2 id="lot-title">{{ lotId ? 'Corriger' : 'J’en ai racheté' }}</h2>
+      <AmountField v-model:quantity="quantity" v-model:unit="unit" label="Combien ?" :units="compatibleUnits(product.unit)" />
       <label class="field">
-        Date de péremption (facultative)
+        Date sur l’emballage (facultatif)
         <input v-model="expiresOn" type="date" />
       </label>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <button class="button" :disabled="busy">Enregistrer</button>
-      <button v-if="lotId" type="button" class="button danger" :disabled="busy" @click="remove">Supprimer ce lot</button>
+      <button v-if="lotId" type="button" class="button danger" :disabled="busy" @click="remove">Retirer du placard</button>
       <button type="button" class="button secondary" @click="dialog?.close()">Annuler</button>
     </form>
   </dialog>

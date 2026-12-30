@@ -9,6 +9,23 @@ export const unitLabels: Record<Unit, string> = {
   l: 'L',
 }
 
+/** Libellés d'un choix d'unité : « L » ou « cl » seuls ne parlent pas à tout le monde. */
+export const unitNames: Record<Unit, string> = {
+  piece: 'pièces',
+  g: 'grammes (g)',
+  kg: 'kilos (kg)',
+  ml: 'millilitres (ml)',
+  cl: 'centilitres (cl)',
+  l: 'litres (L)',
+}
+
+const steps: Record<Unit, number> = { piece: 1, g: 50, kg: 0.5, ml: 50, cl: 10, l: 0.5 }
+
+/** Quantité après un appui sur + ou −, sans passer sous zéro. Un champ vide ou illisible part de zéro. */
+export function stepQuantity(input: string, unit: Unit, direction: 1 | -1): string {
+  return toInput(Math.max(0, roundQuantity((parseQuantity(input) ?? 0) + direction * steps[unit])))
+}
+
 /** 0.1 + 0.2 donne 0.30000000000000004 : on garde 3 décimales. */
 export function roundQuantity(value: number): number {
   return Math.round(value * 1000) / 1000

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseRoute, paths, productPath, recipeEditPath, recipePath, welcomePath } from '../src/router'
+import { importPath, parseRoute, paths, productPath, recipeEditPath, recipePath, welcomePath } from '../src/router'
 
 describe('parseRoute', () => {
   it.each(Object.entries(paths))('reconnaît %s', (name, path) => {
@@ -22,11 +22,17 @@ describe('parseRoute', () => {
     expect(parseRoute(recipeEditPath(id))).toEqual({ name: 'recipeEdit', id })
   })
 
+  it.each([
+    ['#/importer/repas', 'week', 1], [importPath('stock', 3), 'stock', 3], ['#/importer/ticket/9', 'receipt', 1],
+  ])('ouvre l’étape de %s', (hash, type, step) => {
+    expect(parseRoute(hash)).toEqual({ name: 'importStep', type, step })
+  })
+
   it('ignore une barre oblique finale', () => {
     expect(parseRoute('#/reglages/')).toEqual({ name: 'settings' })
   })
 
-  it.each(['', '#', '#/', '#/inconnu', '#/garde-manger/produit/'])('gère « %s » sans page vide', (hash) => {
+  it.each(['', '#', '#/', '#/inconnu', '#/importer/inconnu', '#/garde-manger/produit/'])('gère « %s » sans page vide', (hash) => {
     expect(['today', 'pantry']).toContain(parseRoute(hash).name)
   })
 })

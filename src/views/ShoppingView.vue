@@ -113,7 +113,7 @@ function removeChecked() {
     </ul>
   </section>
 
-  <a class="button secondary import-link" :href="paths.import">Importer depuis mon IA</a>
+  <a class="button secondary import-link" :href="paths.import">Me faire aider par mon IA</a>
 
   <div class="actions">
     <p v-if="lines.length > 0" class="estimate">
