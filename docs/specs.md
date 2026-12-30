@@ -28,15 +28,15 @@ Utilisateurs visés et principes d'interface : `docs/personas.md`.
 
 ## Placard (le garde-manger)
 - Nom affiché : « Placard ». Le code et les adresses gardent `pantry` et `garde-manger`.
-- Ajout manuel d'un produit : nom, unité, rayon facultatif, seuil « presque épuisé ».
-- Un produit contient des lots : une quantité et une date de péremption facultative (un jour, sans heure).
-- Modifier les lots, consommer, modifier ou supprimer un produit.
-- « Faire le point » : parcourir tous les produits et corriger les quantités d'un coup, avant une sauvegarde ou les courses.
+- Ajout d'un produit : nom, quantité, date facultative. Rayon proposé et seuil (« Me prévenir quand il en reste ») sont dans « Plus de détails ».
+- Un produit contient des lots : une quantité et une date facultative (un jour, sans heure). Le mot « lot » n'apparaît jamais à l'écran.
+- « J'en ai utilisé » retire du stock, « J'en ai racheté » ajoute un lot. Corriger ou supprimer se fait dans « Plus de détails ».
+- « Corriger mes quantités » (« Faire le point ») : parcourir tous les produits et corriger les quantités d'un coup, avant une sauvegarde ou les courses.
 - Suivre surtout ce qui périme et ce qui se rachète souvent, pas chaque épice.
 
 ## Courses
 - Liste à cocher, groupée par rayon, avec ajout manuel. C'est elle qui sert en magasin.
-- « Ranger » : chaque article coché passe dans le garde-manger avec sa quantité et sa date facultative, ou quitte seulement la liste. Un article inconnu crée son produit.
+- « Ranger » : chaque article coché passe dans le garde-manger avec sa quantité et sa date facultative, ou quitte seulement la liste. Un article inconnu crée son produit, avec un seuil de 0. Une ligne par article, à déplier pour la date ; une quantité inconnue est signalée.
 - Prix facultatif par article et total estimé, recalculé à chaque changement. L'app indique combien d'articles n'ont pas de prix.
 
 ## Repas
@@ -55,7 +55,13 @@ Utilisateurs visés et principes d'interface : `docs/personas.md`.
 - Allergies et régimes : une recette du carnet qui contient un ingrédient évité est masquée. Ce qui dépend de la marque reste visible, avec « Lis l'étiquette ». Les recettes de l'utilisateur ne sont pas masquées, mais signalées.
 - Ce que l'app ne sait pas vérifier (texte libre, halal, casher, peu salé, peu sucré) est dit à l'écran.
 
+## Vocabulaire à l'écran
+- Quantité et date (pas « lot »), « Me prévenir quand il en reste » (pas « seuil »), message (pas « consigne »), « Me faire aider par mon IA » (pas « importer »), récupérer une sauvegarde.
+- « Plus de détails » contient ce qui n'est pas essentiel. L'app retient, sur ce téléphone, les blocs laissés ouverts.
+
 ## Import depuis une IA
+- Quatre choix, puis trois étapes : copier le message, l'envoyer à son IA, coller la réponse. Retour ramène à l'étape précédente.
+- Coller le message lui-même au lieu de la réponse est refusé avec une explication.
 - Même consigne pour toutes les IA (ChatGPT, Claude, Gemini…), à envoyer soi-même ; sa réponse, en JSON, se colle dans l'app.
 - Quatre usages : photos des placards (surtout au départ), liste de courses, ticket de caisse, repas de la semaine.
 - Un aperçu à corriger précède toujours l'enregistrement. Une quantité inconnue doit être complétée ou l'article retiré.

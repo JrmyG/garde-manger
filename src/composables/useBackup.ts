@@ -43,7 +43,7 @@ async function share(): Promise<void> {
   } catch (cause) {
     if (cause instanceof DOMException && cause.name === 'AbortError') return
     console.error(cause)
-    throw new UserError('Le partage n’a pas marché. Utilise « Télécharger ».')
+    throw new UserError('Le partage n’a pas marché. Ouvre « Plus de détails », puis « Télécharger le fichier ».')
   }
   markSaved(now.toISOString())
 }

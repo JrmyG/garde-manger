@@ -157,6 +157,11 @@ export function buildPrompt(type: ImportType, { aisles, products, lines, profile
   ].join('\n')
 }
 
+/** Le message contient un exemple lisible : collé par erreur à la place de la réponse, il passerait pour elle. */
+export function isPrompt(text: string): boolean {
+  return Object.values(tasks).some((task) => text.trimStart().startsWith(task))
+}
+
 /**
  * Lit la réponse collée. Contrairement à une sauvegarde, une valeur douteuse n'arrête rien :
  * elle devient null, et l'aperçu demande de la compléter.
@@ -167,12 +172,12 @@ export function parseReply(text: string, aisles: readonly Aisle[]): AiReply {
     // L'IA ajoute parfois une phrase ou ```json autour du bloc.
     content = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1))
   } catch {
-    throw new UserError('Réponse illisible ou incomplète. Copie tout le bloc JSON de ton IA, puis recommence.')
+    throw new UserError('Réponse illisible ou incomplète. Copie toute la réponse de ton IA, puis recommence.')
   }
   const reply = content as Record<string, unknown>
   const type = importTypes.find((known) => known === reply.type)
   if (!type || !Array.isArray(reply.items)) {
-    throw new UserError('Cette réponse ne suit pas la consigne. Recopie la consigne dans ton IA, puis recommence.')
+    throw new UserError('Cette réponse n’a pas la forme attendue. Renvoie le message à ton IA, puis recommence.')
   }
   const items = reply.items.flatMap((value) => readItem(value, aisles) ?? [])
   const unread = Array.isArray(reply.unread) ? reply.unread.filter((note) => typeof note === 'string') : []

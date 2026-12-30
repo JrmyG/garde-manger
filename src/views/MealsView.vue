@@ -4,7 +4,7 @@ import MealDayCard from '../components/MealDayCard.vue'
 import PageHeader from '../components/PageHeader.vue'
 import { useStore } from '../composables/useStore'
 import { groupMeals } from '../domain/meals'
-import { paths } from '../router'
+import { importPath, paths } from '../router'
 
 const { meals, today } = useStore()
 
@@ -26,6 +26,6 @@ const days = computed(() => groupMeals(meals.value, today.value))
 
   <div class="actions">
     <a class="button" :href="paths.cookbook">Voir les recettes</a>
-    <a class="button secondary" :href="paths.importWeek">Demander à mon IA</a>
+    <a class="button secondary" :href="importPath('week')">Demander à mon IA</a>
   </div>
 </template>

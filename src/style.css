@@ -168,6 +168,7 @@ h2 {
 }
 
 .button {
+  text-align: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -304,18 +305,6 @@ h2 {
 .form {
   display: grid;
   gap: 1rem;
-}
-
-.inline-form {
-  display: flex;
-  /* En texte agrandi, le bouton passe sous les champs au lieu de sortir de l'écran */
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 0.75rem;
-}
-
-.inline-form .quantity-field {
-  flex: 1 1 11rem;
 }
 
 .quantity-field {
@@ -543,16 +532,6 @@ summary {
 }
 
 /* Titre de carte qui sert aussi de case à cocher */
-.toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: var(--touch-target);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
 /* Quantité comptée : champ étroit au bout de la ligne */
 .count {
   flex: 0 0 5.5rem;
@@ -694,6 +673,54 @@ label.row {
   color: var(--warning);
   background: var(--warning-background);
   border-radius: 0.5rem;
+}
+
+.more {
+  margin: 0.5rem 0;
+}
+
+.card .more {
+  margin: 0;
+}
+
+.more-content {
+  padding-top: 0.25rem;
+}
+
+.more-content .card {
+  margin: 0;
+}
+
+.amount-field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.amount-field strong {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.amount-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.amount-controls select {
+  flex: 1 1 8rem;
+}
+
+/* Grande carte cliquable : tout le rectangle réagit, pas seulement le texte */
+.choice-card {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.choice-card strong {
+  display: block;
 }
 
 .help a {

@@ -12,7 +12,7 @@ import { isExcluded } from '../domain/recipeSafety'
 import { matchRecipes } from '../domain/recipeStock'
 import { suggestRestock, toLines } from '../domain/shopping'
 import { isShoppingDay, needsPlanning, notesForTomorrow, pickMeals, shoppingTitle, watchExpiry } from '../domain/today'
-import { paths, productPath, recipePath } from '../router'
+import { importPath, paths, productPath, recipePath } from '../router'
 
 const MAX_PRODUCTS = 4
 const { products, shoppingItems, recipes, meals, profile, today } = useStore()
@@ -149,7 +149,7 @@ const listNames = (list: { name: string }[]) =>
         <h2><AppEmoji icon="🍳" />Prochains repas</h2>
         <p class="text">Rien de prévu à partir de demain.</p>
         <a class="button secondary" :href="paths.cookbook">Voir les recettes</a>
-        <a class="button secondary" :href="paths.importWeek">Demander à mon IA</a>
+        <a class="button secondary" :href="importPath('week')">Demander à mon IA</a>
       </template>
     </section>
   </template>

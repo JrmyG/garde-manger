@@ -114,7 +114,7 @@ function fill(part: number) {
         </button>
       </div>
       <label v-if="asksDate" class="field">
-        Date de péremption (facultative)
+        Date sur l’emballage (facultatif)
         <input v-model="draft.expiresOn" type="date" />
       </label>
       <label v-if="type === 'shopping'" class="field">

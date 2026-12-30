@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPrompt, importTypes, parseReply, remaining, startingQuantity } from '../../src/domain/aiImport'
+import { buildPrompt, importTypes, isPrompt, parseReply, remaining, startingQuantity } from '../../src/domain/aiImport'
 import type { Product } from '../../src/domain/types'
 
 const aisles = [{ id: 'fresh', name: 'Frais', position: 0 }, { id: 'grocery', name: 'Épicerie', position: 1 }]
@@ -13,6 +13,11 @@ it.each(importTypes)('la consigne « %s » porte son type, les rayons et les nom
   expect(prompt).toContain(`"type":"${type}"`)
   expect(prompt).toContain('Frais, Épicerie')
   expect(prompt).toContain('Lait (l)')
+})
+
+it.each(importTypes)('reconnaît le message « %s » collé à la place de la réponse', (type) => {
+  expect(isPrompt(` ${buildPrompt(type, { aisles, products: [], lines: [], profile: null, today: '2027-01-06' })}`)).toBe(true)
+  expect(isPrompt(reply({ name: 'Riz' }))).toBe(false)
 })
 
 it('l’exemple de la consigne est lui-même une réponse lisible', () => {
@@ -31,7 +36,7 @@ describe('parseReply', () => {
   })
 
   it('refuse un autre JSON, ou une liste vide', () => {
-    expect(() => parseReply('{"type":"autre","items":[]}', aisles)).toThrow('consigne')
+    expect(() => parseReply('{"type":"autre","items":[]}', aisles)).toThrow('forme attendue')
     expect(() => parseReply(reply({ name: ' ' }), aisles)).toThrow('aucun produit')
   })
 
