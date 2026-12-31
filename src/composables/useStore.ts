@@ -2,6 +2,7 @@ import { ref, shallowRef } from 'vue'
 import { openDatabase, type Database } from '../data/db'
 import * as repository from '../data/repository'
 import { toDay } from '../domain/dates'
+import { UserError } from '../domain/errors'
 import type { Aisle, Meal, Product, Profile, Recipe, ShoppingItem } from '../domain/types'
 
 // État partagé par tous les écrans : créé une seule fois, au chargement de ce module.
@@ -64,7 +65,13 @@ async function start() {
 function action<Args extends unknown[]>(write: (db: Database, ...args: Args) => Promise<void>) {
   return async (...args: Args): Promise<void> => {
     await write(db, ...args)
-    await refresh()
+    try {
+      await refresh()
+    } catch (error) {
+      // L'écriture a réussi : annoncer un échec ferait recommencer, donc retirer ou ajouter deux fois.
+      console.error('Relecture impossible', error)
+      throw new UserError('C’est enregistré, mais l’écran n’est pas à jour. Ferme l’app et rouvre-la, sans recommencer.')
+    }
   }
 }
 

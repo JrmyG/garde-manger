@@ -6,7 +6,7 @@ import { mealId } from '../domain/meals'
 import { emptyProfile } from '../domain/profile'
 import { convertQuantity } from '../domain/quantity'
 import { isOnList, type MissingIngredient } from '../domain/recipeStock'
-import { findLine, findProduct, linkItem, scalePrice, toLines } from '../domain/shopping'
+import { findLine, findProduct, linkItem, scalePrice, toLines, withoutOrphans } from '../domain/shopping'
 import { consume, convertLots, putLot, setTotal, totalQuantity } from '../domain/stock'
 import { cleanName, normalizeName } from '../domain/text'
 import type { Aisle, Lot, Meal, Product, Profile, Recipe, ShoppingItem, Unit } from '../domain/types'
@@ -55,7 +55,10 @@ export async function loadAll(db: Database): Promise<AppData> {
   ])
   // Un profil enregistré avant l'ajout d'une question n'a pas sa réponse : elle vaut « pas répondu ».
   const profile = stored ? { ...emptyProfile, ...stored } : null
-  return { products, shoppingItems, aisles: aisles.sort((a, b) => a.position - b.position), recipes, meals, profile }
+  // Une ancienne version pouvait laisser un article lié à un produit supprimé : invisible dans la
+  // liste, mais compté, et refusé à la restauration.
+  const items = withoutOrphans(shoppingItems, products)
+  return { products, shoppingItems: items, aisles: aisles.sort((a, b) => a.position - b.position), recipes, meals, profile }
 }
 
 /**
@@ -157,9 +160,10 @@ export async function deleteProduct(db: Database, productId: string): Promise<vo
     tx.objectStore('products').get(productId),
     itemStore.getAll(),
   ])
-  const linked = items.find((item) => item.kind === 'linked' && item.productId === productId)
-  if (product && linked) {
-    const { id, quantity, checked, price } = linked
+  // Tous, pas seulement le premier : un article resté lié ferait refuser la prochaine sauvegarde.
+  for (const item of items) {
+    if (!product || item.kind !== 'linked' || item.productId !== productId) continue
+    const { id, quantity, checked, price } = item
     const { name, unit, aisleId } = product
     itemStore.put({ kind: 'free', id, quantity, checked, price, name, unit, aisleId })
   }
@@ -386,7 +390,7 @@ export async function importEntries(
     if (line && type === 'receipt') {
       items.delete(line.item.id)
       removedItems.add(line.item.id)
-    } else if (line?.item.kind === 'free') {
+    } else if (line?.item.kind === 'free' && !hasLinkedItem(items.values(), saved.id)) {
       const linked = linkItem(line.item, line.unit, saved)
       items.set(linked.id, linked)
       changedItems.set(linked.id, linked)
@@ -519,6 +523,11 @@ export async function deleteRecipe(db: Database, id: string): Promise<void> {
   }
   tx.objectStore('recipes').delete(id)
   await tx.done
+}
+
+/** Un produit n'a qu'un article lié. Après un renommage, un article libre peut porter le même nom. */
+function hasLinkedItem(items: Iterable<ShoppingItem>, productId: string): boolean {
+  return [...items].some((item) => item.kind === 'linked' && item.productId === productId)
 }
 
 function createItem(entry: ImportEntry, name: string, product: Product | undefined, quantity: number | null): ShoppingItem {

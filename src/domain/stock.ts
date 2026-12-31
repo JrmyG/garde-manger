@@ -1,4 +1,4 @@
-import { daysBetween } from './dates'
+import { daysBetween, isDay } from './dates'
 import { UserError } from './errors'
 import { convertQuantity, roundQuantity } from './quantity'
 import { normalizeName } from './text'
@@ -68,6 +68,8 @@ export function consume(lots: readonly Lot[], quantity: number): Lot[] {
 /** Ajoute un lot, ou remplace celui qui a le même identifiant. */
 export function putLot(lots: readonly Lot[], lot: Lot): Lot[] {
   if (lot.quantity <= 0) throw new UserError('Indique une quantité supérieure à zéro.')
+  // Le champ de date du navigateur accepte l'an 12027, que `parseBackup` refuserait ensuite.
+  if (lot.expiresOn !== null && !isDay(lot.expiresOn)) throw new UserError('Vérifie la date : l’année doit avoir 4 chiffres.')
   return sortLots([...lots.filter(({ id }) => id !== lot.id), lot])
 }
 

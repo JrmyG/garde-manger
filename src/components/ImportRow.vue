@@ -26,6 +26,7 @@ import { compatibleUnits, formatQuantity, parseQuantity, toInput } from '../doma
 import { findLine, findProduct, formatPrice, parsePrice, toLines } from '../domain/shopping'
 import { totalQuantity } from '../domain/stock'
 import { units } from '../domain/types'
+import ExpiryField from './ExpiryField.vue'
 import QuantityField from './QuantityField.vue'
 
 const props = defineProps<{ type: ImportType }>()
@@ -113,10 +114,7 @@ function fill(part: number) {
           {{ level.label }}
         </button>
       </div>
-      <label v-if="asksDate" class="field">
-        Date sur l’emballage (facultatif)
-        <input v-model="draft.expiresOn" type="date" />
-      </label>
+      <ExpiryField v-if="asksDate" v-model="draft.expiresOn" />
       <label v-if="type === 'shopping'" class="field">
         Prix total estimé, en euros (facultatif)
         <input v-model="draft.price" inputmode="decimal" autocomplete="off" />
