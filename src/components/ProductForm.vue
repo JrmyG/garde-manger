@@ -11,6 +11,7 @@ import { totalQuantity } from '../domain/stock'
 import { units, type Product, type Unit } from '../domain/types'
 import AisleField from './AisleField.vue'
 import AmountField from './AmountField.vue'
+import ExpiryField from './ExpiryField.vue'
 import MoreDetails from './MoreDetails.vue'
 
 /** Sans produit : création, avec sa première quantité. */
@@ -90,10 +91,7 @@ async function save() {
     </label>
     <template v-if="!product">
       <AmountField v-model:quantity="form.quantity" v-model:unit="form.unit" label="Combien en as-tu ?" :units="units" />
-      <label class="field">
-        Date sur l’emballage (facultatif)
-        <input v-model="form.expiresOn" type="date" />
-      </label>
+      <ExpiryField v-model="form.expiresOn" />
     </template>
     <label v-else class="field">
       Unité
