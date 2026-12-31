@@ -1,6 +1,6 @@
 Objectif: gérer mes courses et mon garde-manger depuis mon téléphone, même hors ligne
-État: en cours, 0.13.0 en ligne depuis le 2026-12-30 (étapes 1 à 10 terminées)
-Prochaine étape: une vraie semaine de courses avec l'app, puis corriger et publier la v1
+État: en cours, 0.13.1 prête à publier (corrige deux cas de sauvegarde impossible à restaurer)
+Prochaine étape: publier la 0.13.1, puis une vraie semaine de courses avant la v1 (nettoyage du code et ESLint prêts sur `feat/eslint`)
 Décisions:
 - 2026-12-27 : PWA Vue + TypeScript sans serveur, car un seul utilisateur et hébergement gratuit sur GitHub Pages
 - 2026-12-27 : suggestion plutôt qu'ajout automatique aux courses, pour garder la main sur la liste
