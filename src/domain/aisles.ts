@@ -15,7 +15,7 @@ export const defaultAisles: readonly Aisle[] = [
 
 // La première règle trouvée gagne. Les expressions précises passent donc avant les mots
 // courants : « lait de coco » avant « lait », « sauce » avant « tomate ».
-const rules: readonly (readonly [aisleId: string, keywords: readonly string[]])[] = [
+const keywordsByAisle: readonly (readonly [aisleId: string, keywords: readonly string[]])[] = [
   ['frozen', ['surgelé', 'surgelée', 'congelé', 'congelée', 'glace', 'glaçon', 'sorbet']],
   ['household', ['liquide vaisselle', 'lessive', 'éponge', 'papier toilette', 'essuie-tout', 'savon', 'shampoing', 'gel douche', 'dentifrice', 'sac poubelle', 'javel', 'mouchoir', 'déodorant']],
   ['grocery', ['lait de coco', 'crème de coco', 'tomate concassée', 'tomate pelée', 'bouillon', 'petit pois', 'haricot rouge', 'tortilla', 'herbe de provence', 'pois chiche', 'pomme dauphine', 'fruit sec', 'sauce', 'soupe', 'conserve', 'boîte', 'bocal', 'concentré', 'coulis', 'compote', 'confiture', 'chips', 'en poudre', 'moulu', 'séché', 'vinaigre', 'huile']],
@@ -26,11 +26,13 @@ const rules: readonly (readonly [aisleId: string, keywords: readonly string[]])[
   ['grocery', ['pâte', 'spaghetti', 'coquillette', 'nouille', 'riz', 'semoule', 'quinoa', 'lentille', 'farine', 'sucre', 'sel', 'poivre', 'épice', 'curry', 'cumin', 'paprika', 'cannelle', 'moutarde', 'ketchup', 'mayonnaise', 'miel', 'chocolat', 'café', 'thé', 'céréale', 'biscuit', 'thon', 'sardine', 'maïs', 'chapelure', 'levure']],
   ['produce', ['pomme', 'pomme de terre', 'banane', 'orange', 'citron', 'poire', 'fraise', 'raisin', 'ananas', 'avocat', 'kiwi', 'mangue', 'tomate', 'carotte', 'navet', 'courgette', 'aubergine', 'poivron', 'oignon', 'ail', 'échalote', 'salade', 'concombre', 'champignon', 'brocoli', 'chou', 'poireau', 'haricot vert', 'épinard', 'radis', 'patate', 'persil', 'basilic', 'légume', 'fruit']],
 ]
+// Préparés une seule fois, au chargement.
+const rules = keywordsByAisle.map(([aisleId, keywords]) => ({ aisleId, words: keywords.map(toWords) }))
 
 /** Propose un rayon existant d'après le nom du produit, ou null. */
 export function suggestAisle(name: string, aisles: readonly Aisle[]): string | null {
   const words = toWords(name)
-  const rule = rules.find(([, keywords]) => keywords.some((keyword) => words.includes(toWords(keyword))))
-  const aisle = aisles.find(({ id }) => id === rule?.[0])
+  const rule = rules.find((candidate) => candidate.words.some((keyword) => words.includes(keyword)))
+  const aisle = aisles.find(({ id }) => id === rule?.aisleId)
   return aisle?.id ?? null
 }
