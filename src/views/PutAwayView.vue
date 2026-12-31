@@ -20,6 +20,7 @@ const drafts = new Map<string, Draft>()
 <script setup lang="ts">
 import { computed } from 'vue'
 import AmountField from '../components/AmountField.vue'
+import ExpiryField from '../components/ExpiryField.vue'
 import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
 import type { PurchasedItem } from '../data/repository'
@@ -132,10 +133,7 @@ async function save() {
         </div>
         <div v-if="draft.store && draft.open" class="form import-fields">
           <AmountField v-model:quantity="draft.quantity" v-model:unit="draft.unit" label="Combien en as-tu acheté ?" :units="choices" />
-          <label class="field">
-            Date sur l’emballage (facultatif)
-            <input v-model="draft.expiresOn" type="date" />
-          </label>
+          <ExpiryField v-model="draft.expiresOn" />
         </div>
       </li>
     </ul>

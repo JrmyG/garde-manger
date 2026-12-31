@@ -122,7 +122,8 @@ export async function leaveFlow(prefix: string, target: string): Promise<void> {
   const current = history?.currentEntry?.index ?? 0
   const before = history?.entries()
     .slice(0, current)
-    .findLast(({ url }) => !new URL(url ?? '').hash.startsWith(prefix))
+    // url null : page que le navigateur masque, donc hors de l'app.
+    .findLast(({ url }) => url === null || !new URL(url).hash.startsWith(prefix))
   if (!history || !before?.sameDocument) return location.replace(target)
   await history.traverseTo(before.key).finished
   if (location.hash !== target) location.hash = target

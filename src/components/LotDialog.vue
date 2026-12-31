@@ -7,6 +7,7 @@ import { compatibleUnits, convertQuantity, parseQuantity, toInput } from '../dom
 import { putLot, removeLot } from '../domain/stock'
 import type { Lot, Product } from '../domain/types'
 import AmountField from './AmountField.vue'
+import ExpiryField from './ExpiryField.vue'
 
 const props = defineProps<{ product: Product }>()
 const { changeLots } = useStore()
@@ -54,10 +55,7 @@ async function remove() {
     <form class="form" novalidate @submit.prevent="save">
       <h2 id="lot-title">{{ lotId ? 'Corriger' : 'J’en ai racheté' }}</h2>
       <AmountField v-model:quantity="quantity" v-model:unit="unit" label="Combien ?" :units="compatibleUnits(product.unit)" />
-      <label class="field">
-        Date sur l’emballage (facultatif)
-        <input v-model="expiresOn" type="date" />
-      </label>
+      <ExpiryField v-model="expiresOn" />
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <button class="button" :disabled="busy">Enregistrer</button>
       <button v-if="lotId" type="button" class="button danger" :disabled="busy" @click="remove">Retirer du placard</button>

@@ -2,6 +2,7 @@ import { isCookbookId } from './cookbook'
 import { daysBetween, isDay, toDay } from './dates'
 import { UserError } from './errors'
 import { mealId, moments } from './meals'
+import { withoutOrphans } from './shopping'
 import {
   units, type Aisle, type Ingredient, type Lot, type Meal, type Product, type Profile, type Recipe, type ShoppingItem,
 } from './types'
@@ -87,10 +88,9 @@ export function parseBackup(text: string): Backup {
   const aisles = readList(content.aisles, 'rayons', readAisle)
   const aisleIds = new Set(aisles.map(({ id }) => id))
   const products = readList(content.products, 'produits', (value) => readProduct(value, aisleIds))
-  const productIds = new Set(products.map(({ id }) => id))
-  const shoppingItems = readList(content.shoppingItems, 'courses', (value) =>
-    readShoppingItem(value, aisleIds, productIds),
-  )
+  const items = readList(content.shoppingItems, 'courses', (value) => readShoppingItem(value, aisleIds))
+  // Avant la 0.13.1, l'app pouvait enregistrer un article lié à un produit supprimé.
+  const shoppingItems = withoutOrphans(items, products)
   // Les sauvegardes de version 1 datent d'avant les recettes.
   const recipes = version === 1 ? [] : readList(content.recipes, 'recettes', readRecipe)
   const recipeIds = new Set(recipes.map(({ id }) => id))
@@ -151,6 +151,10 @@ function readDay(value: unknown, where: string): string | null {
   return isDay(day) ? day : damaged(where)
 }
 
+function isLongYear(value: unknown): boolean {
+  return typeof value === 'string' && /^\d{5,6}-\d{2}-\d{2}$/.test(value)
+}
+
 function readAisle(value: unknown): Aisle {
   const aisle = readRecord(value, 'rayons')
   return {
@@ -179,11 +183,12 @@ function readLot(value: unknown, where: string): Lot {
   return {
     id: readText(lot.id, where),
     quantity: readPositive(lot.quantity, where),
-    expiresOn: readDay(lot.expiresOn, where),
+    // Avant la 0.13.1, l'app acceptait une année à 5 ou 6 chiffres : mieux vaut perdre cette date que tout le fichier.
+    expiresOn: isLongYear(lot.expiresOn) ? null : readDay(lot.expiresOn, where),
   }
 }
 
-function readShoppingItem(value: unknown, aisleIds: Set<string>, productIds: Set<string>): ShoppingItem {
+function readShoppingItem(value: unknown, aisleIds: Set<string>): ShoppingItem {
   const where = 'courses'
   const item = readRecord(value, where)
   if (typeof item.checked !== 'boolean') damaged(where)
@@ -194,9 +199,7 @@ function readShoppingItem(value: unknown, aisleIds: Set<string>, productIds: Set
     price: item.price === null ? null : readNumber(item.price, where),
   }
   if (item.kind === 'linked') {
-    const productId = readText(item.productId, where)
-    if (!productIds.has(productId)) damaged(where)
-    return { ...base, kind: 'linked', productId }
+    return { ...base, kind: 'linked', productId: readText(item.productId, where) }
   }
   if (item.kind !== 'free') damaged(where)
   return {
