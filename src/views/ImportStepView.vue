@@ -55,7 +55,7 @@ async function paste() {
 }
 
 async function check() {
-  if (await run(async () => read())) location.hash = paths.importPreview
+  if (await run(read)) location.hash = paths.importPreview
 }
 </script>
 

@@ -191,7 +191,7 @@ export function parseReply(text: string, aisles: readonly Aisle[]): AiReply {
 
 /** Ce qui est illisible rejoint `unread`, pour que rien ne disparaisse en silence. */
 function readWeek(reply: Record<string, unknown>, unread: string[]): ImportedWeek {
-  const list = (value: unknown) => (Array.isArray(value) ? value : [])
+  const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
   const recipes = list(reply.recipes).flatMap((value) => {
     const recipe = readRecipe(value)
     if (!recipe) unread.push('Une recette illisible')

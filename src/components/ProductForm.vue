@@ -21,11 +21,20 @@ const { aisles, saveProduct } = useStore()
 const { error, busy, run } = useAction()
 const { setOpen } = useDetails()
 
+interface Form {
+  name: string
+  unit: Unit
+  aisle: AisleChoice
+  lowThreshold: string
+  quantity: string
+  expiresOn: string
+}
+
 // Copie de travail : rien ne change en base avant « Enregistrer ».
-const form = reactive({
+const form = reactive<Form>({
   name: props.product?.name ?? '',
-  unit: props.product?.unit ?? ('piece' as Unit),
-  aisle: (props.product?.aisleId ? { id: props.product.aisleId } : null) as AisleChoice,
+  unit: props.product?.unit ?? 'piece',
+  aisle: props.product?.aisleId ? { id: props.product.aisleId } : null,
   lowThreshold: toInput(props.product?.lowThreshold ?? 0),
   quantity: '1',
   expiresOn: '',

@@ -17,11 +17,18 @@ const { error, busy, run } = useAction()
 const dialog = useTemplateRef('dialog')
 const line = shallowRef<ShoppingLine | null>(null)
 const priceTyped = ref(false)
-const form = reactive({
+interface Form {
+  name: string
+  quantity: string
+  unit: Unit
+  aisle: AisleChoice
+  price: string
+}
+const form = reactive<Form>({
   name: '',
   quantity: '',
-  unit: 'piece' as Unit,
-  aisle: null as AisleChoice,
+  unit: 'piece',
+  aisle: null,
   price: '',
 })
 

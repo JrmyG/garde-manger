@@ -22,14 +22,14 @@ const avoidsSomething = computed(() => avoid.value !== null && !avoidsNothing(av
   <div v-if="certain.length > 0" class="danger-note">
     <strong>Attention, tu évites :</strong>
     <ul class="notes">
-      <li v-for="{ avoided, ingredients } in certain" :key="avoided">{{ avoided }} : {{ ingredients.join(', ') }}</li>
+      <li v-for="conflict in certain" :key="conflict.avoided">{{ conflict.avoided }} : {{ conflict.ingredients.join(', ') }}</li>
     </ul>
   </div>
   <div v-if="possible.length > 0 || notes.length > 0 || (own && avoidsSomething)" class="warning-note">
     <template v-if="possible.length > 0">
       <strong>Lis l’étiquette, selon la marque :</strong>
       <ul class="notes">
-        <li v-for="{ avoided, ingredients } in possible" :key="avoided">{{ avoided }} : {{ ingredients.join(', ') }}</li>
+        <li v-for="conflict in possible" :key="conflict.avoided">{{ conflict.avoided }} : {{ conflict.ingredients.join(', ') }}</li>
       </ul>
     </template>
     <p v-for="note in notes" :key="note" class="text">{{ note }}</p>

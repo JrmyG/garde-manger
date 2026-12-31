@@ -27,7 +27,7 @@ const summary = (data: AppData) =>
     `${data.meals.length} repas`,
   ].join(', ')
 
-function save(action: () => Promise<void>) {
+function save(action: () => void | Promise<void>) {
   message.value = ''
   return run(action)
 }
