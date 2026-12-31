@@ -1,24 +1,6 @@
-<script lang="ts">
-import type { Unit } from '../domain/types'
-
-/** Ligne de l'aperçu, avec les champs tels qu'ils sont saisis. */
-export interface ImportDraft {
-  id: number
-  included: boolean
-  open: boolean
-  name: string
-  quantity: string
-  unit: Unit
-  /** Contenu imprimé, avec son unité d'origine. */
-  label: { quantity: number; unit: Unit } | null
-  aisleId: string | null
-  price: string
-  expiresOn: string
-}
-</script>
-
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { ImportDraft } from '../composables/useImport'
 import { useStore } from '../composables/useStore'
 import { fillLevels, remaining, type ImportType } from '../domain/aiImport'
 import { formatDay } from '../domain/dates'

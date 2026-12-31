@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useStore } from '../composables/useStore'
+import { avoidsNothing } from '../domain/profile'
 import { findConflicts, listAllergens, safetyNotes } from '../domain/recipeSafety'
 import type { Ingredient } from '../domain/types'
 
@@ -14,7 +15,7 @@ const certain = computed(() => conflicts.value.filter((conflict) => conflict.cer
 const possible = computed(() => conflicts.value.filter((conflict) => !conflict.certain))
 const notes = computed(() => safetyNotes(avoid.value))
 const allergens = computed(() => listAllergens(props.ingredients))
-const avoidsSomething = computed(() => avoid.value !== null && avoid.value.allergies.length + avoid.value.diets.length > 0)
+const avoidsSomething = computed(() => avoid.value !== null && !avoidsNothing(avoid.value))
 </script>
 
 <template>

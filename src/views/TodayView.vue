@@ -6,11 +6,12 @@ import StockBadges from '../components/StockBadges.vue'
 import { useStore } from '../composables/useStore'
 import { formatWeekday } from '../domain/dates'
 import { foodEmoji } from '../domain/emojis'
-import { momentLabels } from '../domain/meals'
+import { momentEmojis, momentLabels } from '../domain/meals'
 import { cookbook } from '../domain/cookbook'
 import { isExcluded } from '../domain/recipeSafety'
 import { matchRecipes } from '../domain/recipeStock'
 import { suggestRestock, toLines } from '../domain/shopping'
+import { countOf, firstNames } from '../domain/text'
 import { isShoppingDay, needsPlanning, notesForTomorrow, pickMeals, shoppingTitle, watchExpiry } from '../domain/today'
 import { importPath, paths, productPath, recipePath } from '../router'
 
@@ -44,7 +45,7 @@ const toBuy = computed(() => shoppingItems.value.filter(({ checked }) => !checke
 const toPutAway = computed(() => shoppingItems.value.length - toBuy.value)
 const restock = computed(() => suggestRestock(products.value, toLines(shoppingItems.value, products.value)))
 const shoppingText = computed(() => {
-  if (toBuy.value > 0) return `${toBuy.value} ${toBuy.value >= 2 ? 'articles' : 'article'} sur ta liste`
+  if (toBuy.value > 0) return `${countOf(toBuy.value, 'article')} sur ta liste`
   return toPutAway.value > 0 ? 'Tout est coché' : 'Ta liste est vide'
 })
 
@@ -64,8 +65,6 @@ const cards = computed(() => {
   // Tri stable : seule la carte principale remonte.
   return shown.sort((a, b) => Number(b === main.value) - Number(a === main.value))
 })
-const listNames = (list: { name: string }[]) =>
-  list.slice(0, 3).map(({ name }) => name).join(', ') + (list.length > 3 ? '…' : '')
 </script>
 
 <template>
@@ -96,7 +95,7 @@ const listNames = (list: { name: string }[]) =>
       <template v-if="card === 'meal'">
         <template v-if="picked.next">
           <h2>
-            <span class="kicker"><AppEmoji :icon="picked.next.moment === 'lunch' ? '☀️' : '🌙'" />Ce {{ momentLabels[picked.next.moment].toLowerCase() }}</span>
+            <span class="kicker"><AppEmoji :icon="momentEmojis[picked.next.moment]" />Ce {{ momentLabels[picked.next.moment].toLowerCase() }}</span>
             {{ picked.next.title }}
           </h2>
           <p v-if="picked.next.note" class="text">{{ picked.next.note }}</p>
@@ -138,7 +137,7 @@ const listNames = (list: { name: string }[]) =>
       <template v-else-if="card === 'shopping'">
         <h2><AppEmoji icon="🛒" />{{ shoppingTitle(shoppingDay, today) }}</h2>
         <p class="text">{{ shoppingText }}</p>
-        <p v-if="restock.length > 0" class="text">À racheter ? {{ listNames(restock) }}</p>
+        <p v-if="restock.length > 0" class="text">À racheter ? {{ firstNames(restock) }}</p>
         <a v-if="toBuy === 0 && toPutAway > 0" class="button" :class="{ secondary: main !== 'shopping' }" :href="paths.putAway">
           Ranger mes courses
         </a>

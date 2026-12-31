@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue'
 import AvoidField from '../components/AvoidField.vue'
+import BackLink from '../components/BackLink.vue'
 import GoalsField from '../components/GoalsField.vue'
 import HouseholdField from '../components/HouseholdField.vue'
 import ShoppingDayField from '../components/ShoppingDayField.vue'
@@ -34,7 +35,7 @@ async function save() {
 </script>
 
 <template>
-  <a class="back" :href="paths.settings" @click.prevent="goBack(paths.settings)">‹ Réglages</a>
+  <BackLink :to="paths.settings" label="Réglages" />
   <h1>Mon profil</h1>
   <p class="help intro">Il sert à préparer les demandes que tu envoies à ton IA. Il reste sur ton téléphone et dans tes sauvegardes.</p>
 

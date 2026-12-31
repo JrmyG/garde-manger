@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import AppEmoji from '../components/AppEmoji.vue'
+import BackLink from '../components/BackLink.vue'
 import { importLabels, useImport } from '../composables/useImport'
 import type { ImportType } from '../domain/aiImport'
-import { goBack, importPath, paths } from '../router'
+import { importPath, paths } from '../router'
 
 const { reply } = useImport()
 const choices: readonly ImportType[] = ['week', 'stock', 'receipt', 'shopping']
 </script>
 
 <template>
-  <a class="back" :href="paths.shopping" @click.prevent="goBack(paths.shopping)">‹ Retour</a>
+  <BackLink :to="paths.shopping" />
   <h1>Me faire aider par mon IA</h1>
   <p class="text intro">Avec ChatGPT, Claude, Gemini ou une autre. Que veux-tu faire ?</p>
 

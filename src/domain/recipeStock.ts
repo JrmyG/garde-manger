@@ -4,6 +4,8 @@ import { findLine, findProduct, type ShoppingLine } from './shopping'
 import { expiryBadge, nextExpiry, totalQuantity } from './stock'
 import type { Household, Ingredient, Lot, Product, Recipe, Unit } from './types'
 
+export const MAX_SERVINGS = 20
+
 /** Un enfant compte pour une portion : plus simple à comprendre, et facile à changer sur la recette. */
 export function householdServings(household: Household | null): number | null {
   return household && household.adults + household.children

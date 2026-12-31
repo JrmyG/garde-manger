@@ -7,6 +7,7 @@ const typed = reactive<Record<string, string>>({})
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import BackLink from '../components/BackLink.vue'
 import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
 import { UserError } from '../domain/errors'
@@ -45,7 +46,7 @@ async function save() {
 </script>
 
 <template>
-  <a class="back" :href="paths.pantry" @click.prevent="goBack(paths.pantry)">‹ Placard</a>
+  <BackLink :to="paths.pantry" label="Placard" />
   <h1>Corriger mes quantités</h1>
 
   <p v-if="products.length === 0" class="empty">Aucun produit à vérifier.</p>

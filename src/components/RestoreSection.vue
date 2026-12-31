@@ -6,6 +6,7 @@ import { useStore } from '../composables/useStore'
 import { parseBackup, type AppData, type Backup } from '../domain/backup'
 import { formatDay, toDay } from '../domain/dates'
 import { UserError } from '../domain/errors'
+import { countOf } from '../domain/text'
 
 const { products, shoppingItems, aisles, recipes, meals, profile, replaceAll } = useStore()
 const { canShare, download, markSaved } = useBackup()
@@ -17,13 +18,12 @@ const backup = shallowRef<Backup | null>(null)
 const message = ref('')
 
 const dayOf = (date: string) => formatDay(toDay(new Date(date)))
-const count = (value: number, word: string) => `${value} ${word}${value >= 2 ? 's' : ''}`
 const summary = (data: AppData) =>
   [
-    count(data.products.length, 'produit'),
-    count(data.shoppingItems.length, 'article') + ' de courses',
-    count(data.aisles.length, 'rayon'),
-    count(data.recipes.length, 'recette'),
+    countOf(data.products.length, 'produit'),
+    countOf(data.shoppingItems.length, 'article') + ' de courses',
+    countOf(data.aisles.length, 'rayon'),
+    countOf(data.recipes.length, 'recette'),
     `${data.meals.length} repas`,
   ].join(', ')
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue'
+import BackLink from '../components/BackLink.vue'
 import CookDialog from '../components/CookDialog.vue'
 import PlanDialog from '../components/PlanDialog.vue'
 import RecipeSafety from '../components/RecipeSafety.vue'
@@ -9,12 +10,12 @@ import { findRecipe, isCookbookId } from '../domain/cookbook'
 import { formatWeekday } from '../domain/dates'
 import { formatIngredient, momentLabels } from '../domain/meals'
 import { formatQuantity } from '../domain/quantity'
-import { checkIngredient, householdServings, isOnList, listMissing, scaleRecipe } from '../domain/recipeStock'
+import { checkIngredient, householdServings, isOnList, listMissing, MAX_SERVINGS, scaleRecipe } from '../domain/recipeStock'
 import { toLines } from '../domain/shopping'
+import { countOf } from '../domain/text'
 import type { Ingredient } from '../domain/types'
 import { goBack, paths, recipeEditPath } from '../router'
 
-const MAX_SERVINGS = 20
 const props = defineProps<{ id: string; mealId: string | null }>()
 const { recipes, meals, products, shoppingItems, profile, today, deleteRecipe, deleteMeal, addMissing } = useStore()
 const { error, busy, run } = useAction()
@@ -77,7 +78,7 @@ async function unplan(id: string) {
 </script>
 
 <template>
-  <a class="back" :href="paths.meals" @click.prevent="goBack(paths.meals)">‹ Retour</a>
+  <BackLink :to="paths.meals" />
 
   <p v-if="!recipe" class="empty">Cette recette n’existe plus.</p>
   <template v-else>
@@ -92,7 +93,7 @@ async function unplan(id: string) {
     <section class="card" aria-labelledby="ingredients-title">
       <h2 id="ingredients-title">Ingrédients</h2>
       <div class="stepper" role="group" aria-label="Nombre de personnes">
-        <span>Pour {{ servings }} {{ servings >= 2 ? 'personnes' : 'personne' }}</span>
+        <span>Pour {{ countOf(servings, 'personne') }}</span>
         <span class="stepper-controls">
           <button type="button" class="button secondary square" aria-label="Une personne de moins" @click="changeServings(-1)">−</button>
           <button type="button" class="button secondary square" aria-label="Une personne de plus" @click="changeServings(1)">+</button>

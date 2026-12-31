@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import BackLink from '../components/BackLink.vue'
 import { useAction } from '../composables/useAction'
 import { importLabels, useImport } from '../composables/useImport'
 import { useStore } from '../composables/useStore'
 import { buildPrompt, type ImportType } from '../domain/aiImport'
 import { UserError } from '../domain/errors'
 import { toLines } from '../domain/shopping'
-import { goBack, IMPORT_STEPS, importPath, paths } from '../router'
+import { IMPORT_STEPS, importPath, paths } from '../router'
 
 const props = defineProps<{ type: ImportType; step: number }>()
 const { products, shoppingItems, aisles, profile, today } = useStore()
@@ -59,7 +60,7 @@ async function check() {
 </script>
 
 <template>
-  <a class="back" :href="paths.import" @click.prevent="goBack(paths.import)">‹ Retour</a>
+  <BackLink :to="paths.import" />
   <!-- L'étape est dans le titre : c'est lui qu'un lecteur d'écran lit à chaque changement. -->
   <h1><span class="kicker">Étape {{ step }} sur {{ IMPORT_STEPS }}</span> {{ importLabels[type].choice }}</h1>
 

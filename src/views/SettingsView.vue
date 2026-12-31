@@ -2,6 +2,7 @@
 import { computed, useTemplateRef } from 'vue'
 import AppEmoji from '../components/AppEmoji.vue'
 import AisleDialog from '../components/AisleDialog.vue'
+import BackLink from '../components/BackLink.vue'
 import DisplaySection from '../components/DisplaySection.vue'
 import BackupSection from '../components/BackupSection.vue'
 import MoreDetails from '../components/MoreDetails.vue'
@@ -9,7 +10,7 @@ import RestoreSection from '../components/RestoreSection.vue'
 import { useStore } from '../composables/useStore'
 import { describeAvoid, describeHousehold, emptyProfile } from '../domain/profile'
 import { aisleEmoji } from '../domain/emojis'
-import { goBack, paths } from '../router'
+import { paths } from '../router'
 import { version } from '../../package.json'
 
 const { aisles, profile } = useStore()
@@ -18,7 +19,7 @@ const aisleDialog = useTemplateRef('aisleDialog')
 </script>
 
 <template>
-  <a class="back" :href="paths.today" @click.prevent="goBack(paths.today)">‹ Retour</a>
+  <BackLink :to="paths.today" />
   <h1>Réglages</h1>
 
   <section class="card" aria-labelledby="profile-title">

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
 import AvoidField from '../components/AvoidField.vue'
+import BackLink from '../components/BackLink.vue'
 import GoalsField from '../components/GoalsField.vue'
 import HouseholdField from '../components/HouseholdField.vue'
 import ShoppingDayField from '../components/ShoppingDayField.vue'
@@ -9,7 +10,7 @@ import { textSizes, useDisplay } from '../composables/useDisplay'
 import { useStore } from '../composables/useStore'
 import { avoidsNothing, emptyProfile } from '../domain/profile'
 import type { Avoid, Household, Profile } from '../domain/types'
-import { goBack, paths, WELCOME_STEPS, welcomePath } from '../router'
+import { paths, WELCOME_STEPS, welcomePath } from '../router'
 
 const props = defineProps<{ step: number }>()
 const { saveProfile } = useStore()
@@ -41,7 +42,7 @@ async function next(answer: Partial<Profile>) {
 
 <template>
   <div class="welcome-bar">
-    <a v-if="step > 1" class="back" :href="welcomePath(step - 1)" @click.prevent="goBack(welcomePath(step - 1))">‹ Retour</a>
+    <BackLink v-if="step > 1" :to="welcomePath(step - 1)" />
     <button type="button" class="link-button" @click="display.text = nextSize ?? 'normal'">
       {{ nextSize ? 'Texte plus grand' : 'Texte normal' }}
     </button>

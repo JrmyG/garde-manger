@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AppEmoji from '../components/AppEmoji.vue'
+import BackLink from '../components/BackLink.vue'
 import { useStore } from '../composables/useStore'
 import { cookbook, cookbookTypes, findCookbookRecipe, type CookbookType } from '../domain/cookbook'
 import { foodEmoji } from '../domain/emojis'
 import { describeAvoid } from '../domain/profile'
 import { findConflicts, isExcluded, safetyNotes } from '../domain/recipeSafety'
 import { expiringSoon, householdServings, matchRecipes, scaleRecipe, type RecipeMatch } from '../domain/recipeStock'
-import { goBack, paths, recipeEditPath, recipePath } from '../router'
+import { firstNames } from '../domain/text'
+import { paths, recipeEditPath, recipePath } from '../router'
 
 /** `soon` : seulement les recettes qui utilisent un produit à finir vite. */
 const props = defineProps<{ soon: boolean }>()
 const { products, recipes, profile, today } = useStore()
 
-const MAX_NAMES = 3
 const type = ref<CookbookType | 'all' | 'mine'>('all')
 
 const avoid = computed(() => profile.value?.avoid ?? null)
@@ -65,14 +66,12 @@ const groups = computed(() => {
 function describe({ recipe, missing, uses }: RecipeMatch): string {
   const minutes = findCookbookRecipe(recipe.id)?.minutes
   const conflicts = findConflicts(recipe.ingredients, avoid.value).filter(({ certain }) => certain)
-  const names = (list: { name: string }[]) =>
-    list.slice(0, MAX_NAMES).map(({ name }) => name).join(', ') + (list.length > MAX_NAMES ? '…' : '')
   return [
     minutes ? formatMinutes(minutes) : 'Ma recette',
     // Le carnet masque ces recettes, mais jamais celles de l'utilisateur : on les signale.
     conflicts.length > 0 ? `attention, tu évites : ${[...new Set(conflicts.map(({ avoided }) => avoided))].join(', ')}` : '',
-    uses.length > 0 ? `à finir : ${names(uses)}` : '',
-    hasStock.value && missing.length > 0 ? `il manque : ${names(missing)}` : '',
+    uses.length > 0 ? `à finir : ${firstNames(uses)}` : '',
+    hasStock.value && missing.length > 0 ? `il manque : ${firstNames(missing)}` : '',
   ].filter(Boolean).join(' · ')
 }
 
@@ -84,7 +83,7 @@ function formatMinutes(minutes: number): string {
 </script>
 
 <template>
-  <a class="back" :href="paths.meals" @click.prevent="goBack(paths.meals)">‹ Retour</a>
+  <BackLink :to="paths.meals" />
   <h1>{{ soon ? 'Que cuisiner avec ?' : 'Recettes' }}</h1>
 
   <p v-if="soon" class="text intro">
