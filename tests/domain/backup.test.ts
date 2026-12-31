@@ -66,7 +66,6 @@ describe('refuse', () => {
     ['un jour qui n’existe pas', (c) => (c.products[0].lots[0].expiresOn = '2027-02-30')],
     ['une date avec une heure', (c) => (c.products[0].lots[0].expiresOn = '2027-02-20T10:00')],
     ['deux produits de même identifiant', (c) => (c.products[1].id = 'p1')],
-    ['un article lié à un produit absent', (c) => (c.shoppingItems[0].productId = 'x')],
     ['un type d’article inconnu', (c) => (c.shoppingItems[1].kind = 'autre')],
     ['une recette sans portions', (c) => (c.recipes[0].servings = 0)],
     ['un ingrédient sans unité', (c) => delete c.recipes[0].ingredients[0].unit],
@@ -115,6 +114,13 @@ it('garde la différence entre « pas répondu » et « rien à éviter »', () 
 it('garde un repas dont la recette a disparu', () => {
   const backup = parseBackup(altered((content) => (content.recipes = [])))
   expect(backup.meals[0]).toMatchObject({ title: 'Crêpes', recipeId: null })
+})
+
+it('récupère les fichiers abîmés par les versions d’avant la 0.13.1', () => {
+  const orphan = parseBackup(altered((content) => (content.shoppingItems[0].productId = 'supprimé')))
+  expect(orphan.shoppingItems).toEqual([data.shoppingItems[1]])
+  const longYear = parseBackup(altered((content) => (content.products[0].lots[0].expiresOn = '12027-01-05')))
+  expect(longYear.products[0]?.lots).toEqual([{ id: 'l1', quantity: 1.5, expiresOn: null }])
 })
 
 it('accepte un rayon disparu et ignore les champs inconnus', () => {

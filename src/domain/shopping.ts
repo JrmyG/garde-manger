@@ -19,6 +19,12 @@ export function toLines(items: readonly ShoppingItem[], products: readonly Produ
   })
 }
 
+/** Retire les articles liés à un produit qui n'existe plus. */
+export function withoutOrphans(items: readonly ShoppingItem[], products: readonly Product[]): ShoppingItem[] {
+  const known = new Set(products.map(({ id }) => id))
+  return items.filter((item) => item.kind === 'free' || known.has(item.productId))
+}
+
 export function findLine(lines: readonly ShoppingLine[], name: string): ShoppingLine | undefined {
   return lines.find((line) => normalizeName(line.name) === normalizeName(name))
 }
