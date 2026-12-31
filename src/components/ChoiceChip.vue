@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ label: string; pressed: boolean; emoji?: string }>()
+defineProps<{ label: string; pressed: boolean; emoji?: string | undefined }>()
 </script>
 
 <template>
