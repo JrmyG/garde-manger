@@ -7,6 +7,8 @@ export const moments: readonly Moment[] = ['lunch', 'dinner']
 
 export const momentLabels: Record<Moment, string> = { lunch: 'Midi', dinner: 'Soir' }
 
+export const momentEmojis: Record<Moment, string> = { lunch: '☀️', dinner: '🌙' }
+
 export function mealId(day: string, moment: Moment): string {
   return `${day}-${moment}`
 }

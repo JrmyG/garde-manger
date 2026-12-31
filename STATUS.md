@@ -12,4 +12,5 @@ Décisions:
 - 2026-12-27 : écran « Faire le point » ajouté, pour rattraper les consommations oubliées
 - 2026-12-27 : photos et tickets analysés dans la conversation Claude, puis réponse collée dans l'app, sans clé API
 - 2026-12-27 : recettes, « J'ai cuisiné » et total estimé ajoutés à la v1 ; cartes de fidélité hors de cette app
+- 2026-12-31 : ESLint ajouté avant la v1, pour vérifier automatiquement les règles TypeScript et Vue
 - 2026-12-30 : app utilisable par d'autres, avec ou sans IA, chacun ses données sur son téléphone ; personas dans `docs/personas.md`

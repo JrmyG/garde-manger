@@ -10,6 +10,23 @@ export function normalizeName(name: string): string {
     .trim()
 }
 
+/** Même nom, à la casse, aux accents et aux espaces près. */
+export function isSameName(a: string, b: string): boolean {
+  return normalizeName(a) === normalizeName(b)
+}
+
+/** « 1 produit », « 2 produits » : en français, le pluriel commence à 2. */
+export function countOf(count: number, word: string): string {
+  return `${count} ${word}${count >= 2 ? 's' : ''}`
+}
+
+const MAX_NAMES = 3
+
+/** « Lait, Riz, Pain… » : les premiers noms d'une liste. */
+export function firstNames(list: readonly { name: string }[]): string {
+  return list.slice(0, MAX_NAMES).map(({ name }) => name).join(', ') + (list.length > MAX_NAMES ? '…' : '')
+}
+
 /** Nom à enregistrer : sans espaces au bord ni en double. */
 export function cleanName(name: string): string {
   return name.trim().replace(/\s+/g, ' ')

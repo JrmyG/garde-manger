@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { toggleChoice, type Choice } from '../domain/profile'
-import { cleanName, normalizeName } from '../domain/text'
+import { cleanName, isSameName } from '../domain/text'
 import ChoiceChip from './ChoiceChip.vue'
 
 /** `more` : choix derrière « Plus… ». `other` : libellé du champ pour en taper un autre, facultatif. */
@@ -11,8 +11,8 @@ const showAll = ref(false)
 const typed = ref('')
 
 const known = computed(() => [...props.choices, ...(props.more ?? [])])
-const isSelected = (label: string) => selected.value.some((name) => normalizeName(name) === normalizeName(label))
-const findKnown = (label: string) => known.value.find((choice) => normalizeName(choice.label) === normalizeName(label))
+const isSelected = (label: string) => selected.value.some((name) => isSameName(name, label))
+const findKnown = (label: string) => known.value.find((choice) => isSameName(choice.label, label))
 
 // Un choix fait reste visible, qu'il soit derrière « Plus… » ou tapé à la main.
 const visible = computed(() => [

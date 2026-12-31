@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { nextTick, reactive, ref, useTemplateRef } from 'vue'
+import BackLink from '../components/BackLink.vue'
 import QuantityField from '../components/QuantityField.vue'
 import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
 import { findRecipe, isCookbookId } from '../domain/cookbook'
 import { UserError } from '../domain/errors'
 import { parseQuantity, toInput } from '../domain/quantity'
+import { MAX_SERVINGS } from '../domain/recipeStock'
 import { units, type Ingredient, type Unit } from '../domain/types'
 import { goBack, paths, recipePath } from '../router'
 
@@ -14,7 +16,6 @@ const { recipes, saveRecipe } = useStore()
 const { error, busy, run } = useAction()
 const rowList = useTemplateRef('rowList')
 
-const MAX_SERVINGS = 20
 const source = props.id === null ? undefined : findRecipe(recipes.value, props.id)
 // Une recette du carnet ne change jamais : on enregistre une copie.
 const isCopy = props.id !== null && isCookbookId(props.id)
@@ -77,7 +78,7 @@ async function save() {
 </script>
 
 <template>
-  <a class="back" :href="paths.cookbook" @click.prevent="goBack(paths.cookbook)">‹ Retour</a>
+  <BackLink :to="paths.cookbook" />
 
   <p v-if="id !== null && !source" class="empty">Cette recette n’existe plus.</p>
   <template v-else>

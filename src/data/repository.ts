@@ -8,7 +8,7 @@ import { convertQuantity } from '../domain/quantity'
 import { isOnList, type MissingIngredient } from '../domain/recipeStock'
 import { findLine, findProduct, linkItem, scalePrice, toLines, withoutOrphans } from '../domain/shopping'
 import { consume, convertLots, putLot, setTotal, totalQuantity } from '../domain/stock'
-import { cleanName, normalizeName } from '../domain/text'
+import { cleanName, isSameName, normalizeName } from '../domain/text'
 import type { Aisle, Lot, Meal, Product, Profile, Recipe, ShoppingItem, Unit } from '../domain/types'
 import type { Database } from './db'
 
@@ -87,7 +87,7 @@ export async function saveProduct(
   const current = products.find((product) => product.id === id)
   if (id !== null && !current) throw new UserError('Ce produit n’existe plus.')
   const sameName = products.find(
-    (product) => product.id !== id && normalizeName(product.name) === normalizeName(name),
+    (product) => product.id !== id && isSameName(product.name, name),
   )
   if (sameName) throw new UserError(`« ${sameName.name} » est déjà dans ton placard. Ouvre sa fiche, puis « J’en ai racheté ».`)
 
@@ -128,7 +128,7 @@ function resolveAisle(
 
   const name = cleanName(choice.newName)
   if (name === '') throw new UserError('Donne un nom au nouveau rayon.')
-  const existing = aisles.find((aisle) => normalizeName(aisle.name) === normalizeName(name))
+  const existing = aisles.find((aisle) => isSameName(aisle.name, name))
   if (existing) return { aisleId: existing.id, created: null }
 
   const position = Math.max(-1, ...aisles.map((aisle) => aisle.position)) + 1
@@ -508,7 +508,7 @@ export async function saveRecipe(db: Database, recipe: Recipe): Promise<void> {
   const tx = db.transaction('recipes', 'readwrite')
   const others = await tx.store.getAll()
   // L'import d'une semaine retrouve les recettes par leur nom : deux noms égaux le tromperaient.
-  const sameName = others.some((other) => other.id !== recipe.id && normalizeName(other.name) === normalizeName(name))
+  const sameName = others.some((other) => other.id !== recipe.id && isSameName(other.name, name))
   if (sameName) throw new UserError(`Tu as déjà une recette « ${name} ».`)
   tx.store.put({ ...recipe, name, ingredients })
   await tx.done
@@ -579,9 +579,7 @@ export async function renameAisle(db: Database, id: string, rawName: string): Pr
   const aisles = await tx.store.getAll()
   const aisle = aisles.find((candidate) => candidate.id === id)
   if (!aisle) throw new UserError('Ce rayon n’existe plus.')
-  const sameName = aisles.some(
-    (other) => other.id !== id && normalizeName(other.name) === normalizeName(name),
-  )
+  const sameName = aisles.some((other) => other.id !== id && isSameName(other.name, name))
   if (sameName) throw new UserError('Un autre rayon porte déjà ce nom.')
   tx.store.put({ ...aisle, name })
   await tx.done

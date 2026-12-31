@@ -5,7 +5,7 @@ Stack : Vue + TypeScript, Vite, Vitest, IndexedDB (`idb`), GitHub Pages.
 
 ## Commandes
 - `npm run dev` : développement, http://localhost:5173/garde-manger/
-- `npm run typecheck`, `npm test`, `npm run build` : à lancer avant de dire qu'une tâche est finie
+- `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` : à lancer avant de dire qu'une tâche est finie
 - `npm run preview` : version construite, http://localhost:4173/garde-manger/ (faire `build` avant)
 
 ## Tester sur Android

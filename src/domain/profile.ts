@@ -1,5 +1,5 @@
 import { addDays, formatWeekday, weekdayOf } from './dates'
-import { normalizeName } from './text'
+import { countOf, isSameName } from './text'
 import type { Avoid, Household, Profile } from './types'
 
 export interface Choice {
@@ -77,30 +77,20 @@ export function avoidsNothing(avoid: Avoid | null): boolean {
 
 /** Ajoute ou retire un choix. « gluten » tapé à la main rejoint « Gluten ». */
 export function toggleChoice(list: readonly string[], label: string): string[] {
-  const same = (other: string) => normalizeName(other) === normalizeName(label)
-  return list.some(same) ? list.filter((other) => !same(other)) : [...list, label]
+  return list.some((other) => isSameName(other, label))
+    ? list.filter((other) => !isSameName(other, label))
+    : [...list, label]
 }
 
 export function describeHousehold(household: Household | null): string {
   if (!household) return NOT_ANSWERED
   const { adults, children } = household
-  const count = (value: number, word: string) => `${value} ${word}${value >= 2 ? 's' : ''}`
-  return children > 0 ? `${count(adults, 'adulte')} et ${count(children, 'enfant')}` : count(adults, 'adulte')
+  return children > 0 ? `${countOf(adults, 'adulte')} et ${countOf(children, 'enfant')}` : countOf(adults, 'adulte')
 }
 
 export function describeAvoid(avoid: Avoid | null): string {
   if (!avoid) return NOT_ANSWERED
   return avoidsNothing(avoid) ? 'rien' : [...avoid.allergies, ...avoid.diets].join(', ')
-}
-
-export function describeGoals(goals: readonly string[] | null): string {
-  if (!goals) return NOT_ANSWERED
-  return goals.length === 0 ? 'aucun en particulier' : goals.join(', ')
-}
-
-export function describeShoppingDay(day: Profile['shoppingDay']): string {
-  if (day === null) return NOT_ANSWERED
-  return day === 'varies' ? 'ça dépend' : (weekdays.find(({ value }) => value === day)?.label.toLowerCase() ?? NOT_ANSWERED)
 }
 
 /** Sept jours à partir des prochaines courses, aujourd'hui compris. Sans jour fixe, à partir de demain. */

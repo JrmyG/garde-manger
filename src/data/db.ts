@@ -28,6 +28,8 @@ export interface DatabaseEvents {
 
 export function openDatabase(name = DB_NAME, { onOutdated, onBlocked, onClosed }: DatabaseEvents = {}): Promise<Database> {
   return openDB<Schema>(name, DB_VERSION, {
+    // idb attend la fin de la transaction, même si son type annonce une fonction sans promesse.
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     async upgrade(db, oldVersion, _newVersion, transaction) {
       // Chaque bloc fait passer à la version suivante. Un bloc publié ne se modifie plus :
       // des téléphones l'ont déjà exécuté.

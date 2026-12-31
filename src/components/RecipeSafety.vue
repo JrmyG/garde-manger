@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useStore } from '../composables/useStore'
+import { avoidsNothing } from '../domain/profile'
 import { findConflicts, listAllergens, safetyNotes } from '../domain/recipeSafety'
 import type { Ingredient } from '../domain/types'
 
@@ -14,21 +15,21 @@ const certain = computed(() => conflicts.value.filter((conflict) => conflict.cer
 const possible = computed(() => conflicts.value.filter((conflict) => !conflict.certain))
 const notes = computed(() => safetyNotes(avoid.value))
 const allergens = computed(() => listAllergens(props.ingredients))
-const avoidsSomething = computed(() => avoid.value !== null && avoid.value.allergies.length + avoid.value.diets.length > 0)
+const avoidsSomething = computed(() => avoid.value !== null && !avoidsNothing(avoid.value))
 </script>
 
 <template>
   <div v-if="certain.length > 0" class="danger-note">
     <strong>Attention, tu évites :</strong>
     <ul class="notes">
-      <li v-for="{ avoided, ingredients } in certain" :key="avoided">{{ avoided }} : {{ ingredients.join(', ') }}</li>
+      <li v-for="conflict in certain" :key="conflict.avoided">{{ conflict.avoided }} : {{ conflict.ingredients.join(', ') }}</li>
     </ul>
   </div>
   <div v-if="possible.length > 0 || notes.length > 0 || (own && avoidsSomething)" class="warning-note">
     <template v-if="possible.length > 0">
       <strong>Lis l’étiquette, selon la marque :</strong>
       <ul class="notes">
-        <li v-for="{ avoided, ingredients } in possible" :key="avoided">{{ avoided }} : {{ ingredients.join(', ') }}</li>
+        <li v-for="conflict in possible" :key="conflict.avoided">{{ conflict.avoided }} : {{ conflict.ingredients.join(', ') }}</li>
       </ul>
     </template>
     <p v-for="note in notes" :key="note" class="text">{{ note }}</p>

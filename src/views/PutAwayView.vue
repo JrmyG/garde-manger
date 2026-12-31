@@ -20,6 +20,7 @@ const drafts = new Map<string, Draft>()
 <script setup lang="ts">
 import { computed } from 'vue'
 import AmountField from '../components/AmountField.vue'
+import BackLink from '../components/BackLink.vue'
 import ExpiryField from '../components/ExpiryField.vue'
 import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
@@ -95,7 +96,7 @@ async function save() {
 </script>
 
 <template>
-  <a class="back" :href="paths.shopping" @click.prevent="goBack(paths.shopping)">‹ Courses</a>
+  <BackLink :to="paths.shopping" label="Courses" />
   <h1>Ranger mes courses</h1>
 
   <p v-if="entries.length === 0" class="empty">Coche d’abord des articles dans tes courses.</p>

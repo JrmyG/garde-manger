@@ -1,9 +1,24 @@
 import { reactive, shallowRef } from 'vue'
-import type { ImportDraft } from '../components/ImportRow.vue'
 import { isPrompt, parseReply, startingQuantity, type AiReply, type ImportType } from '../domain/aiImport'
 import { UserError } from '../domain/errors'
 import { toInput } from '../domain/quantity'
+import type { Unit } from '../domain/types'
 import { useStore } from './useStore'
+
+/** Ligne de l'aperçu, avec les champs tels qu'ils sont saisis. */
+export interface ImportDraft {
+  id: number
+  included: boolean
+  open: boolean
+  name: string
+  quantity: string
+  unit: Unit
+  /** Contenu imprimé, avec son unité d'origine. */
+  label: { quantity: number; unit: Unit } | null
+  aisleId: string | null
+  price: string
+  expiresOn: string
+}
 
 export const importLabels: Record<ImportType, { icon: string; choice: string; hint: string; send: string; save: string }> = {
   week: {

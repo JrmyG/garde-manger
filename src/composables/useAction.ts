@@ -12,7 +12,7 @@ export function useAction() {
   }
 
   /** Renvoie true si l'action a réussi. */
-  async function run(action: () => Promise<void>): Promise<boolean> {
+  async function run(action: () => void | Promise<void>): Promise<boolean> {
     if (busy.value) return false // double appui
     busy.value = true
     error.value = ''

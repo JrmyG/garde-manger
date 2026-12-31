@@ -48,7 +48,7 @@ async function share(): Promise<void> {
   markSaved(now.toISOString())
 }
 
-async function download(): Promise<void> {
+function download(): void {
   const now = new Date()
   const file = createFile(now)
   const url = URL.createObjectURL(file)

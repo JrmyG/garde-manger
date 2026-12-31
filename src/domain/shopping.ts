@@ -1,6 +1,6 @@
 import { convertQuantity, roundQuantity } from './quantity'
 import { isLow } from './stock'
-import { normalizeName } from './text'
+import { isSameName, normalizeName } from './text'
 import type { Aisle, Product, ShoppingItem, Unit } from './types'
 
 /** Article prêt à afficher : un article lié prend nom, unité et rayon de son produit. */
@@ -26,18 +26,20 @@ export function withoutOrphans(items: readonly ShoppingItem[], products: readonl
 }
 
 export function findLine(lines: readonly ShoppingLine[], name: string): ShoppingLine | undefined {
-  return lines.find((line) => normalizeName(line.name) === normalizeName(name))
+  return lines.find((line) => isSameName(line.name, name))
 }
 
 /** Produit du garde-manger qui porte ce nom. Les noms y sont uniques. */
 export function findProduct(products: readonly Product[], name: string): Product | undefined {
-  return products.find((product) => normalizeName(product.name) === normalizeName(name))
+  return products.find((product) => isSameName(product.name, name))
 }
 
 /** « À racheter ? » : produits presque épuisés et absents des courses. Calculé, jamais stocké. */
 export function suggestRestock(products: readonly Product[], lines: readonly ShoppingLine[]): Product[] {
+  // Un Set plutôt que `findLine` : chaque nom n'est préparé qu'une fois, même avec 200 produits.
+  const listed = new Set(lines.map(({ name }) => normalizeName(name)))
   return products
-    .filter((product) => isLow(product) && !findLine(lines, product.name))
+    .filter((product) => isLow(product) && !listed.has(normalizeName(product.name)))
     .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 }
 

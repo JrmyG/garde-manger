@@ -83,7 +83,7 @@ watch(route, async () => {
 })
 
 const reload = () => location.reload()
-start()
+void start() // gère elle-même ses erreurs, par `status`
 </script>
 
 <template>

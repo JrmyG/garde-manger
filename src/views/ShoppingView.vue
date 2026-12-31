@@ -50,7 +50,7 @@ async function toggle(id: string, event: Event) {
 function removeChecked() {
   const count = checkedIds.value.length
   const label = count > 1 ? `les ${count} articles cochés` : 'l’article coché'
-  if (confirm(`Retirer ${label} de la liste ?`)) run(() => removeShoppingItems(checkedIds.value))
+  if (confirm(`Retirer ${label} de la liste ?`)) void run(() => removeShoppingItems(checkedIds.value))
 }
 </script>
 

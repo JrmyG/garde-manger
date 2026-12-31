@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defaultAisles, suggestAisle } from '../../src/domain/aisles'
 import { daysBetween, toDay } from '../../src/domain/dates'
 import { compatibleUnits, convertQuantity, formatQuantity, parseQuantity, stepQuantity, toInput } from '../../src/domain/quantity'
-import { normalizeName } from '../../src/domain/text'
+import { countOf, firstNames, normalizeName } from '../../src/domain/text'
 
 it.each([
   ['2', 'piece', 1, '3'], ['0', 'piece', -1, '0'], ['', 'piece', 1, '1'], ['abc', 'g', 1, '50'], ['1,5', 'l', 1, '2'], ['0,2', 'kg', -1, '0'],
@@ -84,4 +84,11 @@ describe('suggestAisle', () => {
   it('ne propose pas un rayon supprimé', () => {
     expect(suggestAisle('Lait', [])).toBeNull()
   })
+})
+
+it('compte en français et raccourcit une liste de noms', () => {
+  expect([0, 1, 2].map((count) => countOf(count, 'article'))).toEqual(['0 article', '1 article', '2 articles'])
+  const list = ['Lait', 'Riz', 'Pain', 'Sel'].map((name) => ({ name }))
+  expect(firstNames(list.slice(0, 3))).toBe('Lait, Riz, Pain')
+  expect(firstNames(list)).toBe('Lait, Riz, Pain…')
 })

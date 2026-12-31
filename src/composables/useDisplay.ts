@@ -14,7 +14,8 @@ const STORAGE_KEY = 'garde-manger-display'
 function load(): Display {
   let saved: Partial<Record<keyof Display, unknown>> = {}
   try {
-    saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') ?? {}
+    const content: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
+    if (typeof content === 'object' && content !== null) saved = content
   } catch {
     // Réglage illisible : l'affichage normal suffit.
   }

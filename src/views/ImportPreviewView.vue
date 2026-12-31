@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import ImportRow, { type ImportDraft } from '../components/ImportRow.vue'
+import BackLink from '../components/BackLink.vue'
+import ImportRow from '../components/ImportRow.vue'
 import WeekPreview from '../components/WeekPreview.vue'
 import { useAction } from '../composables/useAction'
-import { importLabels, useImport } from '../composables/useImport'
+import { importLabels, useImport, type ImportDraft } from '../composables/useImport'
 import { useStore } from '../composables/useStore'
 import type { ImportEntry } from '../data/repository'
 import type { ImportType } from '../domain/aiImport'
 import { UserError } from '../domain/errors'
 import { parseQuantity } from '../domain/quantity'
 import { estimateTotal, formatPrice, parsePrice } from '../domain/shopping'
-import { goBack, leaveFlow, paths } from '../router'
+import { leaveFlow, paths } from '../router'
 
 const { importEntries } = useStore()
 const { reply, state, reset } = useImport()
@@ -62,7 +63,7 @@ async function save() {
 </script>
 
 <template>
-  <a class="back" :href="paths.import" @click.prevent="goBack(paths.import)">‹ Retour</a>
+  <BackLink :to="paths.import" />
   <h1>Vérifie avant d’enregistrer</h1>
 
   <p v-if="!reply" class="empty">Rien à vérifier. <a :href="paths.import">Me faire aider par mon IA</a></p>

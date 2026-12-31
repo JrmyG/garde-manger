@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
+import BackLink from '../components/BackLink.vue'
 import LotDialog from '../components/LotDialog.vue'
 import MoreDetails from '../components/MoreDetails.vue'
 import ProductForm from '../components/ProductForm.vue'
@@ -29,7 +30,7 @@ async function remove() {
 </script>
 
 <template>
-  <a class="back" :href="paths.pantry" @click.prevent="goBack(paths.pantry)">‹ Placard</a>
+  <BackLink :to="paths.pantry" label="Placard" />
 
   <p v-if="id !== null && !product" class="empty">Ce produit n’existe plus.</p>
   <template v-else-if="!product">

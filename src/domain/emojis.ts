@@ -74,9 +74,12 @@ export function aisleEmoji(aisleId: string | null): string | null {
   return (aisleId !== null && aisleEmojis[aisleId]) || null
 }
 
+// Préparés une seule fois : la liste du placard cherche un emoji pour chaque produit.
+const rules = foodEmojis.map(([emoji, keywords]) => ({ emoji, words: keywords.map(toWords) }))
+
 /** Emoji d'un produit d'après son nom, sinon celui de son rayon, sinon rien. */
 export function foodEmoji(name: string, aisleId: string | null): string | null {
   const words = toWords(name)
-  const rule = foodEmojis.find(([, keywords]) => keywords.some((keyword) => words.includes(toWords(keyword))))
-  return rule?.[0] ?? aisleEmoji(aisleId)
+  const rule = rules.find((candidate) => candidate.words.some((keyword) => words.includes(keyword)))
+  return rule?.emoji ?? aisleEmoji(aisleId)
 }

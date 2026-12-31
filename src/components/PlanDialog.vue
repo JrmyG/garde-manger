@@ -3,7 +3,7 @@ import { computed, ref, useTemplateRef } from 'vue'
 import { useAction } from '../composables/useAction'
 import { useStore } from '../composables/useStore'
 import { addDays, formatWeekday } from '../domain/dates'
-import { mealId, momentLabels, moments } from '../domain/meals'
+import { mealId, momentEmojis, momentLabels, moments } from '../domain/meals'
 import type { Moment } from '../domain/types'
 import ChoiceChip from './ChoiceChip.vue'
 
@@ -57,7 +57,7 @@ async function save() {
           v-for="value in moments"
           :key="value"
           :label="momentLabels[value]"
-          :emoji="value === 'lunch' ? '☀️' : '🌙'"
+          :emoji="momentEmojis[value]"
           :pressed="moment === value"
           @click="moment = value"
         />
